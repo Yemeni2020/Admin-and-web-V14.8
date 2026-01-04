@@ -358,7 +358,7 @@ function checkoutFromShipping() {
         },
 
         beforeSend: function () {
-            $('#loading').show();
+            $('#pageLoader, #loading').show();
         },
         success: function (data) {
             // console.log(errors)
@@ -375,7 +375,7 @@ function checkoutFromShipping() {
             }
         },
         complete: function () {
-            $('#loading').hide();
+            $('#pageLoader, #loading').hide();
         },
         error: function (data) {
             if (data.errors) {

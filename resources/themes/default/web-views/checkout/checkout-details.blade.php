@@ -248,7 +248,7 @@
                 dataType: 'json',
                 data: $('#login-form').serialize(),
                 beforeSend: function () {
-                    $('#loading').show();
+                    $('#pageLoader, #loading').show();
                 },
                 success: function (data) {
                     toastr.success(data.message, {
@@ -258,7 +258,7 @@
                     location.reload();
                 },
                 complete: function () {
-                    $('#loading').hide();
+                    $('#pageLoader, #loading').hide();
                 },
                 error: function () {
                     toastr.error('{{ translate("credential_not_matched")}}!', {
@@ -281,7 +281,7 @@
                 dataType: 'json',
                 data: $('#sign-up-form').serialize(),
                 beforeSend: function () {
-                    $('#loading').show();
+                    $('#pageLoader, #loading').show();
                 },
                 success: function (data) {
                     if (data.errors) {
@@ -302,7 +302,7 @@
                     }
                 },
                 complete: function () {
-                    $('#loading').hide();
+                    $('#pageLoader, #loading').hide();
                 },
                 error: function () {
                     toastr.error('{{ translate("something_went_wrong")}}!', {

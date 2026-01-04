@@ -17,7 +17,7 @@ function getCategories(route) {
         url: route,
         dataType: 'json',
         beforeSend: function () {
-            $('#loading').show();
+            $('#pageLoader, #loading').show();
         },
         success: function (response) {
             $('html,body').animate({scrollTop: $("#ajax-categories").offset().top}, 'slow');
@@ -28,7 +28,7 @@ function getCategories(route) {
             });
         },
         complete: function () {
-            $('#loading').hide();
+            $('#pageLoader, #loading').hide();
         },
     });
 }

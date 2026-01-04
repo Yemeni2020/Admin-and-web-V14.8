@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
 class ThemeServiceProvider extends ServiceProvider
@@ -21,6 +22,14 @@ class ThemeServiceProvider extends ServiceProvider
                 define("VIEW_FILE_NAMES", include($path . '/file_names.php'));
             }
             view()->addLocation($path);
+            $themeViewsPath = $path . '/theme-views';
+            if (is_dir($themeViewsPath)) {
+                view()->addLocation($themeViewsPath);
+            }
+            $componentsPath = $path . '/theme-views/components';
+            if (is_dir($componentsPath)) {
+                Blade::anonymousComponentPath($componentsPath);
+            }
         }
     }
 

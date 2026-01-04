@@ -27,7 +27,7 @@ function getProductListFilterRender() {
         data: productListPageData,
         dataType: 'json',
         beforeSend: function () {
-            $('#loading').show();
+            $('#pageLoader, #loading').show();
         },
         success: function (response) {
             $('#ajax-products').html(response.view);
@@ -35,7 +35,7 @@ function getProductListFilterRender() {
             renderQuickViewFunction()
         },
         complete: function () {
-            $('#loading').hide();
+            $('#pageLoader, #loading').hide();
         },
     });
 }

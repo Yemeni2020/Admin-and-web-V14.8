@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    @include('partials.top-bar')
+    @include('theme-views.partials.top-bar')
     
     @unless (request()->routeIs('login'))
         <x-navbar />
@@ -42,7 +42,7 @@
     </main>
 
     @unless (request()->routeIs('login'))
-        @include('partials.footer')
+        @include('theme-views.partials.footer')
     @endunless
 
     <!-- WhatsApp (mobile) -->

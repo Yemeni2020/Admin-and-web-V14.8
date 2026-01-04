@@ -96,219 +96,30 @@
                     <div class="flex gap-4 overflow-x-auto overflow-y-hidden pb-2 pr-2 scroll-smooth snap-x snap-mandatory touch-pan-x overscroll-x-contain
                [-webkit-overflow-scrolling:touch] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                         data-cat-track>
-                        <!-- Item -->
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
+                        @forelse ($categories as $category)
+                            <a href="{{ $category['href'] ?? route('products') }}"
+                                class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
                  transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <!-- gradient ring -->
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/04/cat-1.jpg"
-                                        alt="Smartphone"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
+                                <div
+                                    class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
+                                    <div class="h-full w-full overflow-hidden rounded-full bg-white">
+                                        <img src="{{ $category['image'] ?? '' }}" alt="{{ $category['label'] ?? 'Category' }}"
+                                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                                            loading="lazy" />
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Smartphone</p>
-                                <p class="mt-0.5 text-xs text-gray-500">New arrivals</p>
-                            </div>
-
-                            <!-- tiny corner badge (optional) -->
-                            <span
-                                class="absolute right-3 top-3 rounded-full bg-gray-900/90 px-2 py-1 text-[10px] font-semibold text-white">
-                                Hot
-                            </span>
-                        </a>
-
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/04/cat-2.jpg"
-                                        alt="Home & Decor"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
+                                <div class="mt-3 text-center">
+                                    <p class="text-sm font-semibold text-gray-900">{{ $category['label'] ?? 'Category' }}</p>
+                                    <p class="mt-0.5 text-xs text-gray-500">Shop now</p>
                                 </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Home &amp; Decor</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Trending</p>
-                            </div>
-                        </a>
-
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
+                            </a>
+                        @empty
                             <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/09/cosmetic-cat-7.jpg"
-                                        alt="Makeup"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
+                                class="snap-start w-[150px] shrink-0 rounded-2xl border border-dashed border-gray-200/70 bg-white/70 p-4 text-center text-xs text-gray-500">
+                                No categories yet.
                             </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Makeup</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Best sellers</p>
-                            </div>
-                        </a>
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/04/cat-2.jpg"
-                                        alt="Home & Decor"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Home &amp; Decor</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Trending</p>
-                            </div>
-                        </a>
-
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/09/cosmetic-cat-7.jpg"
-                                        alt="Makeup"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Makeup</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Best sellers</p>
-                            </div>
-                        </a>
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/04/cat-2.jpg"
-                                        alt="Home & Decor"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Home &amp; Decor</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Trending</p>
-                            </div>
-                        </a>
-
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/09/cosmetic-cat-7.jpg"
-                                        alt="Makeup"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Makeup</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Best sellers</p>
-                            </div>
-                        </a>
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/04/cat-2.jpg"
-                                        alt="Home & Decor"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Home &amp; Decor</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Trending</p>
-                            </div>
-                        </a>
-
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/09/cosmetic-cat-7.jpg"
-                                        alt="Makeup"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Makeup</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Best sellers</p>
-                            </div>
-                        </a>
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/04/cat-2.jpg"
-                                        alt="Home & Decor"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Home &amp; Decor</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Trending</p>
-                            </div>
-                        </a>
-
-                        <a href="#"
-                            class="snap-start group relative w-[150px] shrink-0 rounded-2xl border border-gray-200/70 bg-white/70 p-4 shadow-sm backdrop-blur
-                 transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <div
-                                class="mx-auto grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-indigo-200 via-pink-200 to-amber-200 p-[2px]">
-                                <div class="h-full w-full overflow-hidden rounded-full bg-white">
-                                    <img src="https://import.theme-sky.com/merto/wp-content/uploads/2024/09/cosmetic-cat-7.jpg"
-                                        alt="Makeup"
-                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                        loading="lazy" />
-                                </div>
-                            </div>
-
-                            <div class="mt-3 text-center">
-                                <p class="text-sm font-semibold text-gray-900">Makeup</p>
-                                <p class="mt-0.5 text-xs text-gray-500">Best sellers</p>
-                            </div>
-                        </a>
-
+                        @endforelse
                         <!-- Add more items... -->
                     </div>
                 </div>
@@ -1051,3 +862,4 @@
 @endpush
 
 </div>
+

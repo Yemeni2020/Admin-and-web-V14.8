@@ -21,6 +21,12 @@ class BannerController extends Controller
                 'Popup Banner',
                 'Main Section Banner'
             ),
+            'otex' => array(
+                'Main Banner',
+                'Footer Banner',
+                'Popup Banner',
+                'Main Section Banner'
+            ),
             'theme_aster' => array(
                 'Main Banner',
                 'Footer Banner',

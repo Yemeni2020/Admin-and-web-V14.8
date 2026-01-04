@@ -8650,4 +8650,13 @@ return [
 	"we_suggest_using_a_minimum_of_60_seconds_to_resend_otp_time_for_firebase_auth." => "We suggest using a minimum of 60 seconds to resend otp time for firebase auth.",
 	"We_are_sorry_server_is_not_responding" => "We are sorry server is not responding",
 	"Try_after_sometime" => "Try after sometime",
+	"no_category_found" => "No category found",
+	"search_by_brand_name" => "Search by brand name",
+	"_products_under_this_brand" => " products under this brand",
+	"Find_your_favourite_categories_and_products" => "Find your favourite categories and products",
+	"brand_Update" => "Brand Update",
+	"please_wait" => "Please wait",
+	"account" => "Account",
+	"You_have_not_any_order_yet" => "You have not any order yet",
+	"product_removed_from_the_wishlist" => "Product removed from the wishlist",
 ];

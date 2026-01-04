@@ -183,7 +183,7 @@
 
                 
                 <div class="mt-6">
-                    <x-button-link href="{{ route('checkout') }}" variant="solid"
+                    <x-button-link href="{{ route('checkout-details') }}" variant="solid"
                         class="w-full rounded-full bg-blue-500 py-4 mt-4 text-white text-center text-sm font-extrabold shadow-sm hover:brightness-95">
                         Complete the order
                     </x-button-link>

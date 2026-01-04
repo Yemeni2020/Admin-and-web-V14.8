@@ -1,30 +1,30 @@
-<div class="navbar-tool dropdown me-2 {{Session::get('direction') === "rtl" ? 'mr-md-3' : 'ml-md-3'}}">
+<div class="navbar-tool dropdown me-2 {{Session::get('direction') === "rtl" ? 'mr-md-3' : 'ml-md-3'}} flex items-center gap-2">
     @if($web_config['guest_checkout_status'] || auth('customer')->check())
-        <a class="navbar-tool-icon-box bg-secondary dropdown-toggle" href="{{route('shop-cart')}}">
-            <span class="navbar-tool-label">
+        <a class="navbar-tool-icon-box relative flex h-10 w-10 items-center justify-center bg-white text-slate-700 border border-slate-200 shadow-sm dropdown-toggle transition hover:-translate-y-0.5 hover:shadow-md" href="{{route('shop-cart')}}">
+            <span class="navbar-tool-label absolute -top-1 {{Session::get('direction') === "rtl" ? '-left-1' : '-right-1'}} flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-semibold text-white">
                 @php($cart=\App\Utils\CartManager::get_cart())
                 {{$cart->count()}}
             </span>
             <i class="navbar-tool-icon czi-cart"></i>
         </a>
-        <a class="navbar-tool-text ms-2"
+        <a class="navbar-tool-text hidden md:flex flex-col text-xs text-slate-600 leading-tight"
            href="{{route('shop-cart')}}"><small>{{translate('my_cart')}}</small>
-            <span class="cart-total-price font-bold fs-14">
+            <span class="cart-total-price font-bold fs-14 text-slate-900">
                 {{ webCurrencyConverter(amount: \App\Utils\CartManager::cart_total_applied_discount(\App\Utils\CartManager::get_cart()))}}
             </span>
         </a>
     @else
-        <a class="navbar-tool-icon-box bg-secondary dropdown-toggle" href="{{ route('customer.auth.login') }}">
-            <span class="navbar-tool-label">
+        <a class="navbar-tool-icon-box relative flex h-10 w-10 items-center justify-center bg-white text-slate-700 border border-slate-200 shadow-sm dropdown-toggle transition hover:-translate-y-0.5 hover:shadow-md" href="{{ route('customer.auth.login') }}">
+            <span class="navbar-tool-label absolute -top-1 {{Session::get('direction') === "rtl" ? '-left-1' : '-right-1'}} flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-semibold text-white">
                 @php($cart=\App\Utils\CartManager::get_cart())
                 {{$cart->count()}}
             </span>
             <i class="navbar-tool-icon czi-cart"></i>
         </a>
-        <a class="navbar-tool-text ms-2"
+        <a class="navbar-tool-text hidden md:flex flex-col text-xs text-slate-600 leading-tight"
            href="{{ route('customer.auth.login') }}">
             <small>{{translate('my_cart')}}</small>
-            <span class="cart-total-price font-bold fs-14">
+            <span class="cart-total-price font-bold fs-14 text-slate-900">
                 {{ webCurrencyConverter(amount: \App\Utils\CartManager::cart_total_applied_discount(\App\Utils\CartManager::get_cart()))}}
             </span>
         </a>

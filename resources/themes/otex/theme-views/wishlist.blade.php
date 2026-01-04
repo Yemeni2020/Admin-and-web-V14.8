@@ -9,7 +9,7 @@
 
         <section class="container mx-auto px-4 py-12">
             <div class="grid lg:grid-cols-3 gap-8">
-                @include('partials.settings-sidebar', ['active' => 'wishlist'])
+                @include('theme-views.partials.settings-sidebar', ['active' => 'wishlist'])
 
                 <div class="lg:col-span-2">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">

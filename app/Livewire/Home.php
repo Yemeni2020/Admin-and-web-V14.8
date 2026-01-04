@@ -37,7 +37,10 @@ class Home extends Component
             return [
                 'label' => $category['name'] ?? 'Category',
                 'image' => $category['image_url'] ?: ($fallbackImages[$index % count($fallbackImages)] ?? ''),
-                'href' => route('shop') . '?category=' . ($category['slug'] ?? ''),
+                'href' => route('products', [
+                    'data_from' => 'category',
+                    'category_id' => $category['id'] ?? null,
+                ]),
                 'accent' => $accents[$index % count($accents)],
             ];
         })->all();

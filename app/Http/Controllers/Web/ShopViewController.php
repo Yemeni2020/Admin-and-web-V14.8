@@ -81,6 +81,7 @@ class ShopViewController extends Controller
 
         return match ($themeName) {
             'default' => self::default_theme($request, $id),
+            'otex' => self::default_theme($request, $id),
             'theme_aster' => self::theme_aster($request, $id),
             'theme_fashion' => self::theme_fashion($request, $id),
             'theme_all_purpose' => self::theme_all_purpose($request, $id),

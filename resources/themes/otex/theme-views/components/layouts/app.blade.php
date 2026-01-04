@@ -28,7 +28,7 @@
         </div>
     </div>
 
-    @include('partials.top-bar')
+    @include('theme-views.partials.top-bar')
     
     <x-navbar />
     <main class="bg-white expansion-alids-init" style="padding-top: var(--header-stack-height, 0px);">
@@ -36,7 +36,7 @@
         {{ $slot ?? '' }}
     </main>
 
-    @include('partials.footer')
+    @include('theme-views.partials.footer')
 
     <!-- WhatsApp (mobile) -->
     <a href="https://wa.me/966000000000" aria-label="Chat on WhatsApp"
@@ -545,6 +545,69 @@ window.addEventListener(
                 subtree: true
             });
         });
+    </script>
+    <script>
+        (function initProductDetailGlobal() {
+            const attach = () => {
+                const root = document.querySelector('[data-product-detail]');
+                if (!root || root.dataset.pdInit === 'true') return;
+                root.dataset.pdInit = 'true';
+
+                const mainImage = document.getElementById('pd-main-image');
+                const thumbs = Array.from(root.querySelectorAll('[data-thumb]'));
+                if (mainImage && thumbs.length) {
+                    let current = 0;
+                    const show = (idx) => {
+                        current = (idx + thumbs.length) % thumbs.length;
+                        const img = thumbs[current].querySelector('img');
+                        if (img?.src) {
+                            mainImage.src = img.src;
+                        }
+                        thumbs.forEach((thumb, i) => {
+                            thumb.classList.toggle('border-blue-600', i === current);
+                            thumb.classList.toggle('border-transparent', i !== current);
+                        });
+                    };
+                    thumbs.forEach((thumb, idx) => thumb.addEventListener('click', () => show(idx)));
+                    root.querySelector('[data-slider-prev]')?.addEventListener('click', () => show(current - 1));
+                    root.querySelector('[data-slider-next]')?.addEventListener('click', () => show(current + 1));
+                }
+
+                const triggers = Array.from(root.querySelectorAll('[data-tab-trigger]'));
+                const panels = Array.from(root.querySelectorAll('[data-tab-content]'));
+                if (triggers.length && panels.length) {
+                    const setActive = (target) => {
+                        triggers.forEach((btn) => {
+                            const isActive = btn.dataset.tabTrigger === target;
+                            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                            btn.dataset.state = isActive ? 'active' : 'inactive';
+                            btn.classList.toggle('text-slate-900', isActive);
+                            btn.classList.toggle('text-slate-500', !isActive);
+                            btn.classList.toggle('border-blue-600', isActive);
+                            btn.classList.toggle('border-transparent', !isActive);
+                        });
+                        panels.forEach((panel) => {
+                            const isActive = panel.dataset.tabContent === target;
+                            panel.hidden = !isActive;
+                        });
+                    };
+
+                    const initial = triggers.find((btn) => btn.getAttribute('aria-selected') === 'true')?.dataset
+                        .tabTrigger || triggers[0].dataset.tabTrigger;
+                    setActive(initial);
+                    triggers.forEach((trigger) => {
+                        trigger.addEventListener('click', () => setActive(trigger.dataset.tabTrigger));
+                    });
+                }
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', attach);
+            } else {
+                attach();
+            }
+            window.addEventListener('livewire:navigated', attach);
+        })();
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
 </body>

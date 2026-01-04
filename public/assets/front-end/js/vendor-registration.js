@@ -80,7 +80,7 @@ function submitRegistration(){
                 contentType: false,
                 processData: false,
                 beforeSend: function () {
-                    $("#loading").addClass("d-grid");
+                    $("#pageLoader, #loading").addClass("d-grid");
                 },
                 success: function (data) {
                     if (data.errors) {
@@ -102,7 +102,7 @@ function submitRegistration(){
                         }, 4000);
                     }
                 },complete: function () {
-                    $("#loading").removeClass("d-grid");
+                    $("#pageLoader, #loading").removeClass("d-grid");
                 },
             })
         }

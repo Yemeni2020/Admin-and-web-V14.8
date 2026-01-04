@@ -11,7 +11,7 @@ function digitalProductDownloadFormTrackOrder(link) {
         url: link,
         responseType: 'blob',
         beforeSend: function () {
-            $("#loading").addClass("d-grid");
+            $("#pageLoader, #loading").addClass("d-grid");
         },
         success: function (data) {
             if (data.status == 1 && data.file_path) {
@@ -52,7 +52,7 @@ function digitalProductDownloadFormTrackOrder(link) {
 
         },
         complete: function () {
-            $("#loading").removeClass("d-grid");
+            $("#pageLoader, #loading").removeClass("d-grid");
         },
     });
 }
@@ -110,7 +110,7 @@ function downloadProductOtpVerify() {
         url: formData.attr('action'),
         data: formData.serialize(),
         beforeSend: function () {
-            $("#loading").addClass("d-grid");
+            $("#pageLoader, #loading").addClass("d-grid");
         },
         success: function (data) {
 
@@ -129,7 +129,7 @@ function downloadProductOtpVerify() {
 
         },
         complete: function () {
-            $("#loading").removeClass("d-grid");
+            $("#pageLoader, #loading").removeClass("d-grid");
         },
     });
 }
@@ -149,7 +149,7 @@ function digitalProductResendOtpResendAndSubmit() {
             method: 'POST',
             data: formData.serialize(),
             beforeSend: function () {
-                $("#loading").addClass("d-grid");
+                $("#pageLoader, #loading").addClass("d-grid");
             },
             success: function (data) {
                 if (data.status) {
@@ -177,7 +177,7 @@ function digitalProductResendOtpResendAndSubmit() {
                 }
             },
             complete: function () {
-                $("#loading").removeClass("d-grid");
+                $("#pageLoader, #loading").removeClass("d-grid");
             },
         });
     })

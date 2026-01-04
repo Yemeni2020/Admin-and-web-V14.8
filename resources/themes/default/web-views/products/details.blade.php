@@ -8,16 +8,23 @@
 @endpush
 
 @section('content')
-    <div class="__inline-23">
-        <div class="container mt-4 rtl text-align-direction">
-            <div class="row {{Session::get('direction') === "rtl" ? '__dir-rtl' : ''}}">
-                <div class="col-lg-9 col-12">
+    <div class="__inline-23 product-details-modern bg-white py-10">
+        <div class="container rtl text-align-direction max-w-7xl mx-auto px-4">
+            <nav class="flex flex-wrap items-center text-sm text-slate-500 mb-6 gap-2">
+                <a class="hover:text-blue-600" href="{{ route('home') }}">{{ translate('home') }}</a>
+                <span>/</span>
+                <a class="hover:text-blue-600" href="{{ route('products') }}">{{ translate('shop') }}</a>
+                <span>/</span>
+                <span class="text-slate-900 font-medium">{{ $product->name }}</span>
+            </nav>
+            <div class="row g-4 modern-product-grid {{Session::get('direction') === "rtl" ? '__dir-rtl' : ''}}">
+                <div class="col-lg-9 col-12 space-y-8">
 
                     <?php $guestCheckout = getWebConfig(name: 'guest_checkout'); ?>
-                    <div class="row">
-                        <div class="col-lg-5 col-md-4 col-12">
-                            <div class="cz-product-gallery">
-                                <div class="cz-preview">
+                    <div class="row g-4 align-items-start">
+                        <div class="col-lg-5 col-md-4 col-12 space-y-4">
+                            <div class="cz-product-gallery rounded-2xl bg-white p-4 ring-1 ring-slate-200 shadow-sm modern-gallery">
+                                <div class="cz-preview rounded-2xl bg-white p-3 border border-slate-100 shadow-sm">
                                     <div id="sync1" class="owl-carousel owl-theme product-thumbnail-slider">
                                         @if($product->images!=null && json_decode($product->images)>0)
                                             @if(json_decode($product->colors) && count($product->color_images_full_url)>0)
@@ -73,7 +80,7 @@
                                     @endif
                                 </div>
 
-                                <div class="d-flex flex-column gap-3">
+                                <div class="d-flex flex-column gap-3 pt-3">
                                     <button type="button" data-product-id="{{$product['id']}}"
                                             class="btn __text-18px border wishList-pos-btn d-sm-none product-action-add-wishlist">
                                         <i class="fa {{($wishlistStatus == 1?'fa-heart':'fa-heart-o')}} wishlist_icon_{{$product['id']}} web-text-primary"
@@ -90,8 +97,8 @@
                                     </div>
                                 </div>
 
-                                <div class="cz">
-                                    <div class="table-responsive __max-h-515px" data-simplebar>
+                                <div class="cz pt-2">
+                                    <div class="table-responsive __max-h-515px rounded-xl border border-slate-200 bg-white p-2" data-simplebar>
                                         <div class="d-flex">
                                             <div id="sync2" class="owl-carousel owl-theme product-thumb-slider">
                                                 @if($product->images!=null && json_decode($product->images)>0)
@@ -135,10 +142,10 @@
                             </div>
                         </div>
 
-                        <div class="col-lg-7 col-md-8 col-12 mt-md-0 mt-sm-3 web-direction">
-                            <div class="details __h-100">
-                                <h1 class="mb-2 __inline-24">{{$product->name}}</h1>
-                                <div class="d-flex flex-wrap align-items-center mb-2 pro">
+                        <div class="col-lg-7 col-md-8 col-12 mt-md-0 mt-sm-3 web-direction space-y-6">
+                            <div class="details __h-100 rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-sm space-y-6 modern-detail-panel">
+                                <h1 class="mb-1 __inline-24 text-3xl md:text-4xl font-bold text-slate-900">{{$product->name}}</h1>
+                                <div class="d-flex flex-wrap align-items-center mb-2 pro gap-2 text-sm text-slate-600">
                                     <div class="star-rating me-2">
                                         @for($inc=1;$inc<=5;$inc++)
                                             @if ($inc <= (int)$overallRating[0])
@@ -194,13 +201,13 @@
                                     </div>
                                 @endif
 
-                                <div class="mb-3">
-                                    <span class="font-weight-normal text-accent d-flex align-items-end gap-2">
+                                <div class="flex items-end gap-4 border-b border-slate-100 pb-6">
+                                    <div class="product-price-range text-3xl font-bold text-blue-600">
                                         {!! getPriceRangeWithDiscount(product: $product) !!}
-                                    </span>
+                                    </div>
                                 </div>
 
-                                <form id="add-to-cart-form" class="mb-2">
+                                <form id="add-to-cart-form" class="mb-2 space-y-6">
                                     @csrf
                                     <input type="hidden" name="id" value="{{ $product->id }}">
                                     <div
@@ -212,7 +219,7 @@
                                                     :
                                                 </div>
                                                 <div>
-                                                    <ul class="list-inline checkbox-color mb-0 flex-start ms-2 ps-0">
+                                                    <ul class="list-inline checkbox-color mb-0 flex-start ms-2 ps-0 gap-3">
                                                         @foreach (json_decode($product->colors) as $key => $color)
                                                             <li>
                                                                 <input type="radio"
@@ -261,7 +268,7 @@
                                                                    value="{{ $extensionKey.'-'.preg_replace('/\s+/', '-', $extension) }}"
                                                                 {{ $extensionIndex == 0 ? 'checked' : ''}}>
                                                             <label for="extension_{{ str_replace(' ', '-', $extension) }}"
-                                                                   class="__text-12px">
+                                                                   class="__text-12px modern-variant-chip">
                                                                 {{ $extension }}
                                                             </label>
                                                         </div>
@@ -290,8 +297,8 @@
                                                                        id="{{ str_replace(' ', '', ($choice->name. '-'. $option)) }}"
                                                                        name="{{ $choice->name }}" value="{{ $option }}"
                                                                        @if($index == 0) checked @endif >
-                                                                <label class="__text-12px"
-                                                                       for="{{ str_replace(' ', '', ($choice->name. '-'. $option)) }}"">{{ $option }}</label>
+                                                                <label class="__text-12px modern-variant-chip"
+                                                                       for="{{ str_replace(' ', '', ($choice->name. '-'. $option)) }}">{{ $option }}</label>
                                                             </div>
                                                         </div>
                                                     @endforeach
@@ -301,28 +308,28 @@
                                     @endforeach
 
                                     <div class="mt-3">
-                                        <div class="product-quantity d-flex flex-column __gap-15">
+                                        <div class="product-quantity d-flex flex-column __gap-15 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
                                             <div class="d-flex align-items-center gap-3">
                                                 <div class="product-description-label text-dark font-bold mt-0">
                                                     {{translate('quantity')}} :
                                                 </div>
-                                                <div class="d-flex justify-content-center align-items-center quantity-box border rounded border-base web-text-primary">
+                                                <div class="d-flex justify-content-center align-items-center quantity-box border rounded-full border-base web-text-primary bg-white">
                                                     <span class="input-group-btn">
-                                                        <button class="btn btn-number __p-10 web-text-primary" type="button"
+                                                        <button class="btn btn-number __p-10 web-text-primary rounded-full hover:text-blue-600" type="button"
                                                                 data-type="minus" data-field="quantity"
                                                                 disabled="disabled">
                                                             -
                                                         </button>
                                                     </span>
                                                     <input type="text" name="quantity"
-                                                           class="form-control input-number text-center cart-qty-field __inline-29 border-0 "
+                                                           class="form-control input-number text-center cart-qty-field __inline-29 border-0 font-bold"
                                                            placeholder="{{ translate('1') }}"
                                                            value="{{ $product->minimum_order_qty ?? 1 }}"
                                                            data-producttype="{{ $product->product_type }}"
                                                            min="{{ $product->minimum_order_qty ?? 1 }}"
                                                            max="{{$product['product_type'] == 'physical' ? $product->current_stock : 100}}">
                                                     <span class="input-group-btn">
-                                                        <button class="btn btn-number __p-10 web-text-primary" type="button"
+                                                        <button class="btn btn-number __p-10 web-text-primary rounded-full hover:text-blue-600" type="button"
                                                                 data-producttype="{{ $product->product_type }}"
                                                                 data-type="plus" data-field="quantity">
                                                                 +
@@ -350,28 +357,28 @@
                                         </div>
                                     </div>
 
-                                    <div class="__btn-grp mt-2 mb-3 d-none d-sm-flex">
+                                    <div class="__btn-grp mt-2 mb-3 d-none d-sm-flex flex-wrap gap-3">
                                         @if(($product->added_by == 'seller' && ($sellerTemporaryClose || (isset($product->seller->shop) && $product->seller->shop->vacation_status && $currentDate >= $sellerVacationStartDate && $currentDate <= $sellerVacationEndDate))) ||
                                          ($product->added_by == 'admin' && ($inHouseTemporaryClose || ($inHouseVacationStatus && $currentDate >= $inHouseVacationStartDate && $currentDate <= $inHouseVacationEndDate))))
-                                            <button class="btn btn-secondary" type="button" disabled>
+                                            <button class="btn btn-secondary rounded-full px-6 py-3 text-sm font-semibold shadow-sm" type="button" disabled>
                                                 {{ translate('buy_now') }}
                                             </button>
-                                            <button class="btn btn--primary string-limit" type="button" disabled>
+                                            <button class="btn btn--primary string-limit rounded-full px-6 py-3 text-sm font-semibold shadow-sm" type="button" disabled>
                                                 {{ translate('add_to_cart') }}
                                             </button>
                                         @else
                                             <button type="button"
                                                 data-auth-status="{{($guestCheckout == 1 || Auth::guard('customer')->check() ? 'true':'false')}}"
                                                 data-route="{{ route('shop-cart') }}"
-                                                 class="btn btn-secondary element-center btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}} action-buy-now-this-product">
+                                                 class="btn btn-secondary element-center btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}} action-buy-now-this-product rounded-full px-6 py-3 text-sm font-semibold shadow-sm">
                                                 <span class="string-limit">{{ translate('buy_now') }}</span>
                                             </button>
-                                            <button class="btn btn--primary element-center btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}} action-add-to-cart-form"
+                                            <button class="btn btn--primary element-center btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}} action-add-to-cart-form rounded-full px-6 py-3 text-sm font-semibold shadow-sm"
                                                 type="button" data-update-text="{{ translate('update_cart') }}" data-add-text="{{ translate('add_to_cart') }}">
                                                 <span class="string-limit">{{ translate('add_to_cart') }}</span>
                                             </button>
                                         @endif
-                                        <button type="button" data-product-id="{{ $product['id'] }}" class="btn __text-18px border d-none d-sm-block product-action-add-wishlist">
+                                        <button type="button" data-product-id="{{ $product['id'] }}" class="btn __text-18px border d-none d-sm-block product-action-add-wishlist rounded-full px-4 py-3 text-sm font-semibold shadow-sm">
                                             <i class="fa {{($wishlistStatus == 1?'fa-heart':'fa-heart-o')}} wishlist_icon_{{$product['id']}} web-text-primary"
                                                aria-hidden="true"></i>
                                             <span class="fs-14 text-muted align-bottom countWishlist-{{$product['id']}}">{{$countWishlist}}</span>
@@ -409,24 +416,24 @@
                                 <div class="col-12">
                                     <div>
                                         <div
-                                            class="px-4 pb-3 mb-3 mr-0 mr-md-2 bg-white __review-overview __rounded-10 pt-3">
-                                            <ul class="nav nav-tabs nav--tabs d-flex justify-content-center mt-3"
+                                            class="px-4 pb-3 mb-3 mr-0 mr-md-2 bg-white __review-overview __rounded-10 pt-3 rounded-2xl ring-1 ring-slate-200 shadow-sm">
+                                            <ul class="nav nav-tabs nav--tabs d-flex justify-content-start mt-3 gap-6 flex-wrap border-b border-slate-200"
                                                 role="tablist">
                                                 <li class="nav-item">
-                                                    <a class="nav-link __inline-27 active " href="#overview"
+                                                    <a class="nav-link __inline-27 modern-tab-link active" href="#overview"
                                                        data-toggle="tab" role="tab">
                                                         {{translate('overview')}}
                                                     </a>
                                                 </li>
                                                 <li class="nav-item">
-                                                    <a class="nav-link __inline-27" href="#reviews" data-toggle="tab"
+                                                    <a class="nav-link __inline-27 modern-tab-link" href="#reviews" data-toggle="tab"
                                                        role="tab">
                                                         {{translate('reviews')}}
                                                     </a>
                                                 </li>
                                             </ul>
-                                            <div class="tab-content px-lg-3">
-                                                <div class="tab-pane fade show active text-justify" id="overview"
+                                            <div class="tab-content px-lg-3 mt-6">
+                                                <div class="tab-pane fade show active text-justify modern-tab-panel" id="overview"
                                                      role="tabpanel">
                                                     <div class="row pt-2 specification">
 
@@ -459,7 +466,7 @@
                                                     @endif
                                                 </div>
 
-                                                <div class="tab-pane fade" id="reviews" role="tabpanel">
+                                                <div class="tab-pane fade modern-tab-panel" id="reviews" role="tabpanel">
                                                     @if(count($product->reviews)==0 && $productReviews->total() == 0)
                                                         <div>
                                                             <div class="text-center text-capitalize">

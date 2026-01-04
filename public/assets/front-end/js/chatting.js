@@ -30,7 +30,7 @@ $('.get-ajax-message-view').on('click', function () {
         url: actionURL,
         type: "GET",
         beforeSend: function () {
-            $('#loading').fadeIn();
+            $('#pageLoader, #loading').fadeIn();
         },
         success: function (response) {
             if (response.userData) {
@@ -51,7 +51,7 @@ $('.get-ajax-message-view').on('click', function () {
             }
         },
         complete: function () {
-            $('#loading').fadeOut();
+            $('#pageLoader, #loading').fadeOut();
             $('[data-toggle="tooltip"]').tooltip()
         },
     })

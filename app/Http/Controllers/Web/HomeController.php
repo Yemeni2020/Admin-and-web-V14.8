@@ -51,6 +51,7 @@ class HomeController extends Controller
         $themeName = theme_root_path();
         return match ($themeName) {
             'default' => self::default_theme(),
+            'otex' => self::default_theme(),
             'theme_aster' => self::theme_aster(),
             'theme_fashion' => self::theme_fashion(),
             'theme_all_purpose' => self::theme_all_purpose(),

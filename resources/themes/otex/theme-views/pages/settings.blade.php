@@ -9,7 +9,7 @@
 
         <section class="container mx-auto px-4 py-12">
             <div class="grid lg:grid-cols-3 gap-8">
-                @include('partials.settings-sidebar', ['isSettings' => true, 'active' => 'general'])
+                @include('theme-views.partials.settings-sidebar', ['isSettings' => true, 'active' => 'general'])
 
                 <div class="lg:col-span-2 space-y-6">
                     <x-card id="account" data-settings-section="general" class="p-6">

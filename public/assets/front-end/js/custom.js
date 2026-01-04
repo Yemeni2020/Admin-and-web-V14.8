@@ -266,7 +266,7 @@ $(".resendVerifyForm").on('click', function () {
 //             user_id: $(this).data("userid"),
 //         },
 //         beforeSend: function () {
-//             $("#loading").show();
+//             $("#pageLoader, #loading").show();
 //         },
 //         success: function (data) {
 //             if (data.status == 1) {
@@ -302,7 +302,7 @@ $(".resendVerifyForm").on('click', function () {
 //             }
 //         },
 //         complete: function () {
-//             $("#loading").hide();
+//             $("#pageLoader, #loading").hide();
 //         },
 //     });
 // });
@@ -322,7 +322,7 @@ $("#customerOtpVerify").click(function () {
             identity: $(this).data("identity"),
         },
         beforeSend: function () {
-            $("#loading").addClass("d-grid");
+            $("#pageLoader, #loading").addClass("d-grid");
         },
         success: function (data) {
             if (data.status == 1) {
@@ -357,7 +357,7 @@ $("#customerOtpVerify").click(function () {
             }
         },
         complete: function () {
-            $("#loading").removeClass("d-grid");
+            $("#pageLoader, #loading").removeClass("d-grid");
         },
     });
 });
@@ -641,7 +641,7 @@ $("#customer-register-form").on("submit", function (e) {
         url: $(this).data("action"),
         data: $(this).serialize(),
         beforeSend: function () {
-            $("#loading").addClass("d-grid");
+            $("#pageLoader, #loading").addClass("d-grid");
         },
         success: function (response) {
             if (response.errors) {
@@ -659,7 +659,7 @@ $("#customer-register-form").on("submit", function (e) {
         },
         error: function () {},
         complete: function () {
-            $("#loading").removeClass("d-grid");
+            $("#pageLoader, #loading").removeClass("d-grid");
         },
     });
 });
@@ -794,7 +794,7 @@ function order_again(orderId) {
         url: $("#route-cart-order-again").data("url"),
         data: { order_id: orderId },
         beforeSend: function () {
-            $("#loading").show();
+            $("#pageLoader, #loading").show();
         },
         success: function (response) {
             if (response.status === 1) {
@@ -816,7 +816,7 @@ function order_again(orderId) {
             }
         },
         complete: function () {
-            $("#loading").hide();
+            $("#pageLoader, #loading").hide();
         },
     });
 }
@@ -832,7 +832,7 @@ $(".search-bar-input-mobile").keyup(function () {
                 name: name,
             },
             beforeSend: function () {
-                $("#loading").show();
+                $("#pageLoader, #loading").show();
             },
             success: function (data) {
                 $(".search-result-box").empty().html(data.result);
@@ -843,7 +843,7 @@ $(".search-bar-input-mobile").keyup(function () {
                 });
             },
             complete: function () {
-                $("#loading").hide();
+                $("#pageLoader, #loading").hide();
             },
         });
     } else {
@@ -864,7 +864,7 @@ $(".search-bar-input").keyup(function () {
                 name: name,
             },
             beforeSend: function () {
-                $("#loading").show();
+                $("#pageLoader, #loading").show();
             },
             success: function (data) {
                 $(".search-result-box").empty().html(data.result);
@@ -878,7 +878,7 @@ $(".search-bar-input").keyup(function () {
                 });
             },
             complete: function () {
-                $("#loading").hide();
+                $("#pageLoader, #loading").hide();
             },
         });
     } else {
@@ -952,7 +952,7 @@ function removeWishlist(productId, modalId) {
         method: "POST",
         data: { id: productId },
         beforeSend: function () {
-            $("#loading").show();
+            $("#pageLoader, #loading").show();
         },
         success: function (data) {
             $(`#${modalId}`).modal("show");
@@ -983,7 +983,7 @@ function removeWishlist(productId, modalId) {
             }
         },
         complete: function () {
-            $("#loading").hide();
+            $("#pageLoader, #loading").hide();
         },
     });
 }
@@ -1007,7 +1007,7 @@ function productQuickView(product_id) {
             product_id: product_id,
         },
         beforeSend: function () {
-            $("#loading").show();
+            $("#pageLoader, #loading").show();
         },
         success: function (data) {
             $("#quick-view-modal").empty().html(data.view);
@@ -1016,7 +1016,7 @@ function productQuickView(product_id) {
             $("#quick-view").modal("show");
         },
         complete: function () {
-            $("#loading").hide();
+            $("#pageLoader, #loading").hide();
         },
     });
 }
@@ -1096,7 +1096,7 @@ function addToCart(form_id = "add-to-cart-form", redirect_to_checkout = false, u
                     value: redirect_to_checkout ? 1 : 0,
                 }),
             beforeSend: function () {
-                $("#loading").show();
+                $("#pageLoader, #loading").show();
             },
             success: function (response) {
                 console.log(response);
@@ -1148,7 +1148,7 @@ function addToCart(form_id = "add-to-cart-form", redirect_to_checkout = false, u
                 }
             },
             complete: function () {
-                $("#loading").hide();
+                $("#pageLoader, #loading").hide();
             },
         });
     } else {
@@ -1192,7 +1192,7 @@ function checkoutFromCartList() {
             order_note: orderNote,
         },
         beforeSend: function () {
-            $("#loading").show();
+            $("#pageLoader, #loading").show();
         },
         success: function (response) {
             if (response.status === 0) {
@@ -1206,7 +1206,7 @@ function checkoutFromCartList() {
             }
         },
         complete: function () {
-            $("#loading").hide();
+            $("#pageLoader, #loading").hide();
         },
     });
 }
@@ -1373,7 +1373,7 @@ function cartListQuantityUpdateInit() {
                 ids: checkedValues,
             },
             beforeSend: function () {
-                $("#loading").show();
+                $("#pageLoader, #loading").show();
             },
             success: function (response) {
                 $("#cart-summary").empty().html(response.htmlView);
@@ -1385,7 +1385,7 @@ function cartListQuantityUpdateInit() {
                 couponCode();
             },
             complete: function () {
-                $("#loading").hide();
+                $("#pageLoader, #loading").hide();
             },
         });
     }
@@ -2292,13 +2292,13 @@ $('.customer-centralize-login-form').on('submit', async function (event) {
         method: $(this).attr('method'),
         data: $(this).serialize(),
         beforeSend: function () {
-            $("#loading").show();
+            $("#pageLoader, #loading").show();
         },
         success: function (response) {
             responseManager(response)
         },
         complete: function () {
-            $("#loading").hide();
+            $("#pageLoader, #loading").hide();
         },
     });
 });

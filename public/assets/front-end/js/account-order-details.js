@@ -27,7 +27,7 @@ function digitalProductDownload(link) {
         url: link,
         responseType: 'blob',
         beforeSend: function () {
-            $('#loading').show();
+            $('#pageLoader, #loading').show();
         },
         success: function (data) {
             if (data.status == 1 && data.file_path) {
@@ -37,7 +37,7 @@ function digitalProductDownload(link) {
         error: function () {
         },
         complete: function () {
-            $('#loading').hide();
+            $('#pageLoader, #loading').hide();
         },
     });
 }

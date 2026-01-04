@@ -130,13 +130,13 @@ function setShippingId(id, cartGroupId) {
             cart_group_id: cartGroupId
         },
         beforeSend: function () {
-            $('#loading').show();
+            $('#pageLoader, #loading').show();
         },
         success: function () {
             location.reload();
         },
         complete: function () {
-            $('#loading').hide();
+            $('#pageLoader, #loading').hide();
         },
     });
 }
@@ -162,13 +162,13 @@ function setShippingIdFunctionCartDetails() {
                 cart_group_id: cart_group_id
             },
             beforeSend: function () {
-                $('#loading').addClass('d-grid');
+                $('#pageLoader, #loading').addClass('d-grid');
             },
             success: function (data) {
                 location.reload();
             },
             complete: function () {
-                $('#loading').removeClass('d-grid');
+                $('#pageLoader, #loading').removeClass('d-grid');
             },
         });
     }

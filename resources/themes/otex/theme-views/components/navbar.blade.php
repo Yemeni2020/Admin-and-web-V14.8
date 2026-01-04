@@ -1,3 +1,3 @@
 <div {{ $attributes }}>
-    @include('partials.nav-bar')
+    @include('theme-views.partials.nav-bar')
 </div>

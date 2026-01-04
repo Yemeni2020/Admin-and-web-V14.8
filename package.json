@@ -12,6 +12,7 @@
         "production": "cross-env NODE_ENV=production node_modules/webpack/bin/webpack.js --no-progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js"
     },
     "devDependencies": {
+        "@rollup/rollup-win32-x64-msvc": "^4.54.0",
         "@tailwindcss/cli": "^4.1.18",
         "@tailwindcss/vite": "^4.1.18",
         "axios": "^0.19",

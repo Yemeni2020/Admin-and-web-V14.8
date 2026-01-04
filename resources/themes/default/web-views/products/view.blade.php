@@ -20,10 +20,10 @@
 
     @php($decimal_point_settings = getWebConfig(name: 'decimal_point_settings'))
 
-    <div class="container py-3" dir="{{Session::get('direction')}}">
-        <div class="search-page-header">
+    <div class="container py-4 modern-products-page" dir="{{Session::get('direction')}}">
+        <div class="search-page-header modern-products-header">
             <div>
-                <h5 class="font-semibold mb-1 text-capitalize">
+                <h5 class="font-semibold mb-1 text-capitalize modern-products-title">
                     <span class="current-product-type"
                     data-all="{{ translate('all') }}"
                     data-digital="{{ translate('digital') }}"
@@ -36,7 +36,7 @@
             </div>
             <form id="search-form" class="d-none d-lg-block" action="{{ route('products') }}" method="GET">
                 <input hidden name="data_from" value="{{$data['data_from']}}">
-                <div class="sorting-item">
+                <div class="sorting-item modern-sort-bar">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
                         <path d="M11.6667 7.80078L14.1667 5.30078L16.6667 7.80078" stroke="#D9D9D9" stroke-width="2"
                               stroke-linecap="round" stroke-linejoin="round"/>
@@ -49,10 +49,10 @@
                         <path d="M14.1667 5.30078V15.3008" stroke="#D9D9D9" stroke-width="2" stroke-linecap="round"
                               stroke-linejoin="round"/>
                     </svg>
-                    <label class="for-sorting" for="sorting">
+                    <label class="for-sorting modern-sort-label" for="sorting">
                         <span>{{translate('sort_by')}}</span>
                     </label>
-                    <select class="product-list-filter-on-viewpage">
+                    <select class="product-list-filter-on-viewpage modern-sort-select">
                         <option
                             value="latest" {{ request('sort_by') == 'latest' ? 'selected':'' }}>{{translate('latest')}}</option>
                         <option
@@ -67,7 +67,7 @@
                 </div>
             </form>
             <div class="d-lg-none">
-                <div class="filter-show-btn btn btn--primary py-1 px-2 m-0">
+                <div class="filter-show-btn btn btn--primary py-1 px-2 m-0 modern-filter-toggle">
                     <i class="tio-filter"></i>
                 </div>
             </div>
@@ -75,14 +75,14 @@
 
     </div>
 
-    <div class="container pb-5 mb-2 mb-md-4 rtl __inline-35" dir="{{Session::get('direction')}}">
+    <div class="container pb-5 mb-2 mb-md-4 rtl __inline-35 modern-products-shell" dir="{{Session::get('direction')}}">
         <div class="row">
             <aside
-                class="col-lg-3 hidden-xs col-md-3 col-sm-4 SearchParameters __search-sidebar {{Session::get('direction') === "rtl" ? 'pl-2' : 'pr-2'}}"
+                class="col-lg-3 hidden-xs col-md-3 col-sm-4 SearchParameters __search-sidebar modern-filter-sidebar {{Session::get('direction') === "rtl" ? 'pl-2' : 'pr-2'}}"
                 id="SearchParameters">
-                <div class="cz-sidebar __inline-35 p-4 overflow-hidden" id="shop-sidebar">
-                    <div class="cz-sidebar-header p-0">
-                        <h6 class="font-semibold fs-20 mb-2">{{ translate('Sidebar') }}</h6>
+                <div class="cz-sidebar __inline-35 p-4 overflow-hidden modern-filter-card" id="shop-sidebar">
+                    <div class="cz-sidebar-header p-0 modern-filter-header">
+                        <h6 class="font-semibold fs-20 mb-2 modern-filter-title">{{ translate('Sidebar') }}</h6>
                         <button class="close ms-auto fs-18-mobile"
                                 type="button" data-dismiss="sidebar" aria-label="Close">
                             <i class="tio-clear"></i>
@@ -90,10 +90,10 @@
                     </div>
                     <div class="pb-0 shop-sidebar-scroll">
                         <div class="d-flex gap-3 flex-column">
-                            <div class="">
-                                <h6 class="font-semibold fs-15 mb-2">{{ translate('filter') }}</h6>
+                            <div class="modern-filter-section">
+                                <h6 class="font-semibold fs-15 mb-2 modern-filter-title">{{ translate('filter') }}</h6>
                                 <label class="w-100 opacity-75 text-nowrap for-sorting d-block mb-0 ps-0" for="sorting">
-                                    <select class="form-control custom-select filter-on-product-filter-change">
+                                    <select class="form-control custom-select filter-on-product-filter-change modern-filter-select">
                                         <option selected disabled>{{translate('Choose')}}</option>
                                         <option
                                             value="best-selling" {{isset($data['data_from'])!=null?$data['data_from']=='best-selling'?'selected':'':''}}>{{translate('Best_Selling_Product')}}</option>
@@ -108,10 +108,10 @@
                             </div>
 
                             @if($web_config['digital_product_setting'])
-                            <div class="">
-                                <h6 class="font-semibold fs-15 mb-2">{{ translate('Product_Type') }}</h6>
+                            <div class="modern-filter-section">
+                                <h6 class="font-semibold fs-15 mb-2 modern-filter-title">{{ translate('Product_Type') }}</h6>
                                 <label class="w-100 opacity-75 text-nowrap for-sorting d-block mb-0 ps-0" for="sorting">
-                                    <select class="form-control custom-select filter-on-product-type-change">
+                                    <select class="form-control custom-select filter-on-product-type-change modern-filter-select">
                                         <option value="all" {{ !request('product_type') ? 'selected' : '' }}>{{ translate('All') }}</option>
                                         <option value="physical" {{ request('product_type') == 'physical' ? 'selected' : '' }}>
                                             {{ translate('physical') }}
@@ -124,11 +124,11 @@
                             </div>
                             @endif
 
-                            <div class="d-lg-none">
-                                <h6 class="font-semibold fs-15 mb-2">{{ translate('Sort_By') }}</h6>
+                            <div class="d-lg-none modern-filter-section">
+                                <h6 class="font-semibold fs-15 mb-2 modern-filter-title">{{ translate('Sort_By') }}</h6>
                                 <form id="search-form" action="{{ route('products') }}" method="GET">
                                     <input hidden name="data_from" value="{{$data['data_from']}}">
-                                    <select class="form-control product-list-filter-on-viewpage">
+                                    <select class="form-control product-list-filter-on-viewpage modern-filter-select">
                                         <option value="latest">{{translate('latest')}}</option>
                                         <option
                                             value="low-high">{{translate('low_to_High_Price')}} </option>
@@ -142,13 +142,13 @@
                                 </form>
                             </div>
 
-                            <div>
-                                <h6 class="font-semibold fs-15 mb-2">{{ translate('price') }}</h6>
+                            <div class="modern-filter-section">
+                                <h6 class="font-semibold fs-15 mb-2 modern-filter-title">{{ translate('price') }}</h6>
                                 <div>
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div class="__w-35p">
                                             <input
-                                                class="bg-white cz-filter-search form-control form-control-sm appended-form-control"
+                                                class="bg-white cz-filter-search form-control form-control-sm appended-form-control modern-price-input"
                                                 type="number" value="0" min="0" max="1000000" id="min_price"
                                                 placeholder="{{ translate('min')}}">
                                         </div>
@@ -157,11 +157,11 @@
                                         </div>
                                         <div class="__w-35p">
                                             <input value="100000000000" min="10" max="100000000000"
-                                                   class="bg-white cz-filter-search form-control form-control-sm appended-form-control"
+                                                   class="bg-white cz-filter-search form-control form-control-sm appended-form-control modern-price-input"
                                                    type="number" id="max_price" placeholder="{{ translate('max')}}">
                                         </div>
 
-                                        <div class="d-flex justify-content-center align-items-center __number-filter-btn">
+                                        <div class="d-flex justify-content-center align-items-center __number-filter-btn modern-price-apply">
                                             <a class="action-search-products-by-price">
                                                 <i class="__inline-37 czi-arrow-{{Session::get('direction') === "rtl" ? 'left' : 'right'}}"></i>
                                             </a>
@@ -170,17 +170,17 @@
                                 </div>
                             </div>
 
-                            <div>
-                                <h6 class="font-semibold fs-15 mb-3">{{ translate('categories') }}</h6>
-                                <div class="accordion mt-n1 product-categories-list" id="shop-categories">
+                            <div class="modern-filter-section">
+                                <h6 class="font-semibold fs-15 mb-3 modern-filter-title">{{ translate('categories') }}</h6>
+                                <div class="accordion mt-n1 product-categories-list modern-filter-list" id="shop-categories">
                                     @foreach($categories as $category)
                                         <div class="menu--caret-accordion">
                                             <div class="card-header flex-between">
                                                 <div>
-                                                    <label class="for-hover-label cursor-pointer get-view-by-onclick"
-                                                           data-link="{{ route('products',['category_id'=> $category['id'],'data_from'=>'category','page'=>1]) }}">
+                                                    <a class="for-hover-label modern-filter-link"
+                                                       href="{{ route('products',['category_id'=> $category['id'],'data_from'=>'category','page'=>1]) }}">
                                                         {{$category['name']}}
-                                                    </label>
+                                                    </a>
                                                 </div>
                                                 <div class="px-2 cursor-pointer menu--caret">
                                                     <strong class="pull-right for-brand-hover">
@@ -197,10 +197,10 @@
                                                     <div class="menu--caret-accordion">
                                                         <div class="for-hover-label card-header flex-between">
                                                             <div>
-                                                                <label class="cursor-pointer get-view-by-onclick"
-                                                                       data-link="{{ route('products',['category_id'=> $child['id'],'data_from'=>'category','page'=>1]) }}">
+                                                                <a class="modern-filter-link"
+                                                                   href="{{ route('products',['category_id'=> $child['id'],'data_from'=>'category','page'=>1]) }}">
                                                                     {{$child['name']}}
-                                                                </label>
+                                                                </a>
                                                             </div>
                                                             <div class="px-2 cursor-pointer menu--caret">
                                                                 <strong class="pull-right">
@@ -215,11 +215,11 @@
                                                             id="collapse-{{$child['id']}}">
                                                             @foreach($child->childes as $ch)
                                                                 <div class="card-header">
-                                                                    <label
-                                                                        class="for-hover-label d-block cursor-pointer text-left get-view-by-onclick"
-                                                                        data-link="{{ route('products',['category_id'=> $ch['id'],'data_from'=>'category','page'=>1]) }}">
+                                                                    <a
+                                                                        class="for-hover-label d-block modern-filter-link"
+                                                                        href="{{ route('products',['category_id'=> $ch['id'],'data_from'=>'category','page'=>1]) }}">
                                                                         {{$ch['name']}}
-                                                                    </label>
+                                                                    </a>
                                                                 </div>
                                                             @endforeach
                                                         </div>
@@ -232,12 +232,12 @@
                             </div>
 
                             @if($web_config['brand_setting'])
-                                <div class="product-type-physical-section search-product-attribute-container">
-                                    <h6 class="font-semibold fs-15 mb-2">{{ translate('brands') }}</h6>
+                                <div class="product-type-physical-section search-product-attribute-container modern-filter-section">
+                                    <h6 class="font-semibold fs-15 mb-2 modern-filter-title">{{ translate('brands') }}</h6>
                                     <div class="pb-2">
                                         <div class="input-group-overlay input-group-sm">
                                             <input placeholder="{{ translate('search_by_brands') }}"
-                                                   class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control search-product-attribute"
+                                                   class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control search-product-attribute modern-filter-input"
                                                    type="text">
                                             <div class="input-group-append-overlay">
                                         <span class="input-group-text">
@@ -246,22 +246,22 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <ul class="__brands-cate-wrap attribute-list" data-simplebar
+                                    <ul class="__brands-cate-wrap attribute-list modern-filter-list" data-simplebar
                                         data-simplebar-auto-hide="false">
                                         @foreach($activeBrands as $brand)
                                             <ul
                                                 class="brand mt-2 p-0 for-brand-hover {{Session::get('direction') === "rtl" ? 'mr-2' : ''}}"
                                                 id="brand">
-                                                <li class="flex-between get-view-by-onclick cursor-pointer"
-                                                    data-link="{{ route('products',['brand_id'=> $brand['id'],'data_from'=>'brand','page'=>1]) }}">
-                                                    <div class="text-start">
-                                                        {{ $brand['name'] }}
-                                                    </div>
-                                                    <div class="__brands-cate-badge">
-                                                    <span>
-                                                        {{ $brand['brand_products_count'] }}
-                                                    </span>
-                                                    </div>
+                                                <li>
+                                                    <a class="d-flex align-items-center justify-content-between w-100 modern-filter-link"
+                                                       href="{{ route('products',['brand_id'=> $brand['id'],'data_from'=>'brand','page'=>1]) }}">
+                                                        <span class="text-start">
+                                                            {{ $brand['name'] }}
+                                                        </span>
+                                                        <span class="__brands-cate-badge modern-filter-badge">
+                                                            {{ $brand['brand_products_count'] }}
+                                                        </span>
+                                                    </a>
                                                 </li>
                                             </ul>
                                         @endforeach
@@ -270,12 +270,12 @@
                             @endif
 
                             @if($web_config['digital_product_setting'] && count($web_config['publishing_houses']) > 0)
-                                <div class="product-type-digital-section search-product-attribute-container">
-                                    <h6 class="font-semibold fs-15 mb-2">{{ translate('Publishing_House') }}</h6>
+                                <div class="product-type-digital-section search-product-attribute-container modern-filter-section">
+                                    <h6 class="font-semibold fs-15 mb-2 modern-filter-title">{{ translate('Publishing_House') }}</h6>
                                     <div class="pb-2">
                                         <div class="input-group-overlay input-group-sm">
                                             <input placeholder="{{ translate('search_by_name') }}"
-                                                   class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control search-product-attribute"
+                                                   class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control search-product-attribute modern-filter-input"
                                                    type="text">
                                             <div class="input-group-append-overlay">
                                                     <span class="input-group-text">
@@ -284,21 +284,21 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <ul class="__brands-cate-wrap attribute-list" data-simplebar
+                                    <ul class="__brands-cate-wrap attribute-list modern-filter-list" data-simplebar
                                         data-simplebar-auto-hide="false">
                                         @foreach($web_config['publishing_houses'] as $publishingHouseItem)
                                             <ul class="brand mt-2 p-0 for-brand-hover {{Session::get('direction') === "rtl" ? 'mr-2' : ''}}"
                                                  id="brand">
-                                                <li class="flex-between get-view-by-onclick cursor-pointer pe-2"
-                                                    data-link="{{ route('products',['publishing_house_id'=> $publishingHouseItem['id'], 'product_type' => 'digital', 'page'=>1]) }}">
-                                                    <div class="text-start">
-                                                        {{ $publishingHouseItem['name'] }}
-                                                    </div>
-                                                    <div class="__brands-cate-badge">
-                                                            <span>
-                                                                {{ $publishingHouseItem['publishing_house_products_count'] }}
-                                                            </span>
-                                                    </div>
+                                                <li>
+                                                    <a class="d-flex align-items-center justify-content-between w-100 modern-filter-link"
+                                                       href="{{ route('products',['publishing_house_id'=> $publishingHouseItem['id'], 'product_type' => 'digital', 'page'=>1]) }}">
+                                                        <span class="text-start">
+                                                            {{ $publishingHouseItem['name'] }}
+                                                        </span>
+                                                        <span class="__brands-cate-badge modern-filter-badge">
+                                                            {{ $publishingHouseItem['publishing_house_products_count'] }}
+                                                        </span>
+                                                    </a>
                                                 </li>
                                             </ul>
                                         @endforeach
@@ -307,14 +307,14 @@
                             @endif
 
                             @if($web_config['digital_product_setting'] && count($web_config['digital_product_authors']) > 0)
-                                <div class="product-type-digital-section search-product-attribute-container">
-                                    <h6 class="font-semibold fs-15 mb-2">
+                                <div class="product-type-digital-section search-product-attribute-container modern-filter-section">
+                                    <h6 class="font-semibold fs-15 mb-2 modern-filter-title">
                                         {{ translate('authors') }}/{{ translate('Creator') }}/{{ translate('Artist') }}
                                     </h6>
                                     <div class="pb-2">
                                         <div class="input-group-overlay input-group-sm">
                                             <input placeholder="{{ translate('search_by_name') }}"
-                                                   class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control search-product-attribute"
+                                                   class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control search-product-attribute modern-filter-input"
                                                    type="text">
                                             <div class="input-group-append-overlay">
                                                 <span class="input-group-text">
@@ -323,21 +323,21 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <ul class="__brands-cate-wrap attribute-list" data-simplebar
+                                    <ul class="__brands-cate-wrap attribute-list modern-filter-list" data-simplebar
                                         data-simplebar-auto-hide="false">
                                         @foreach($web_config['digital_product_authors'] as $productAuthor)
                                             <ul class="brand mt-2 p-0 for-brand-hover {{Session::get('direction') === "rtl" ? 'mr-2' : ''}}"
                                                  id="brand">
-                                                <li class="flex-between get-view-by-onclick cursor-pointer pe-2"
-                                                    data-link="{{ route('products',['author_id' => $productAuthor['id'], 'product_type' => 'digital', 'page' => 1]) }}">
-                                                    <div class="text-start">
-                                                        {{ $productAuthor['name'] }}
-                                                    </div>
-                                                    <div class="__brands-cate-badge">
-                                                        <span>
+                                                <li>
+                                                    <a class="d-flex align-items-center justify-content-between w-100 modern-filter-link"
+                                                       href="{{ route('products',['author_id' => $productAuthor['id'], 'product_type' => 'digital', 'page' => 1]) }}">
+                                                        <span class="text-start">
+                                                            {{ $productAuthor['name'] }}
+                                                        </span>
+                                                        <span class="__brands-cate-badge modern-filter-badge">
                                                             {{ $productAuthor['digital_product_author_count'] }}
                                                         </span>
-                                                    </div>
+                                                    </a>
                                                 </li>
                                             </ul>
                                         @endforeach
@@ -352,8 +352,8 @@
                 <div class="sidebar-overlay"></div>
             </aside>
 
-            <section class="col-lg-9">
-                <div class="row" id="ajax-products">
+            <section class="col-lg-9 modern-products-content">
+                <div class="row g-3 modern-products-grid" id="ajax-products">
                     @include('web-views.products._ajax-products',['products'=>$products,'decimal_point_settings'=>$decimal_point_settings])
                 </div>
             </section>

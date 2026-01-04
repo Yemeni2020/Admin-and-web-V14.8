@@ -64,8 +64,11 @@
     </style>
 
     <link rel="stylesheet" href="{{theme_asset(path: 'public/assets/front-end/css/custom.css')}}">
+    @vite('resources/css/app.css')
 
-    @php($google_tag_manager_id = getWebConfig(name: 'google_tag_manager_id'))
+    @php
+        $google_tag_manager_id = getWebConfig(name: 'google_tag_manager_id');
+    @endphp
     @if($google_tag_manager_id )
     <!-- Google Tag Manager -->
     <script>
@@ -82,7 +85,9 @@
     <!-- End Google Tag Manager -->
     @endif
 
-    @php($pixel_analytics_user_code =getWebConfig(name: 'pixel_analytics'))
+    @php
+        $pixel_analytics_user_code = getWebConfig(name: 'pixel_analytics');
+    @endphp
     @if($pixel_analytics_user_code)
         <!-- Facebook Pixel Code -->
             <script>
@@ -105,7 +110,7 @@
     @endif
 </head>
 
-<body class="toolbar-enabled">
+<body class="toolbar-enabled min-h-screen bg-slate-50 text-slate-900 font-sans antialiased">
 
 @if($google_tag_manager_id)
     <!-- Google Tag Manager (noscript) -->
@@ -126,10 +131,19 @@
 
 <div class="row">
     <div class="col-12 loading-parent">
-        <div id="loading" class="d--none">
-           <div class="text-center">
-            <img width="200" alt=""
-                 src="{{ getStorageImages(path: getWebConfig(name: 'loader_gif'), type: 'source', source: theme_asset(path: 'public/assets/front-end/img/loader.gif')) }}">
+        <div id="pageLoader"
+            class="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center place-items-center bg-[#f5f9ff]">
+            <div class="flex flex-col items-center gap-6">
+                <div class="relative h-16 w-16">
+                    <div class="absolute inset-0 rounded-full border-2 border-blue-200"></div>
+                    <div
+                        class="absolute inset-0 rounded-full border-2 border-blue-500 border-t-transparent animate-spin">
+                    </div>
+                    <div
+                        class="absolute inset-4 rounded-full bg-white shadow-[0_12px_30px_rgba(59,130,246,0.25)]">
+                    </div>
+                </div>
+                <div class="text-xs uppercase tracking-[0.35em] text-blue-400">Loading garage</div>
             </div>
         </div>
     </div>
@@ -198,9 +212,52 @@
 @include('layouts.front-end.partials._footer')
 @include('layouts.front-end.partials.modal._dynamic-modals')
 
+@php
+    $bottomCart = \App\Utils\CartManager::get_cart();
+    $bottomCartCount = $bottomCart ? $bottomCart->count() : 0;
+    $bottomWishlistCount = session()->has('wish_list') ? count(session('wish_list')) : 0;
+@endphp
+<nav class="modern-bottom-nav d-lg-none" aria-label="Mobile navigation">
+    <a href="{{ route('home') }}" class="modern-bottom-link {{ request()->routeIs('home') ? 'is-active' : '' }}">
+        <i class="czi-home"></i>
+        <span>{{ translate('home') }}</span>
+    </a>
+    <a href="{{ route('categories') }}" class="modern-bottom-link {{ request()->is('categories*') ? 'is-active' : '' }}">
+        <i class="czi-list"></i>
+        <span>{{ translate('categories') }}</span>
+    </a>
+    <a href="{{ route('shop-cart') }}" class="modern-bottom-link modern-bottom-link--cart">
+        <i class="czi-cart"></i>
+        <span>{{ translate('cart') }}</span>
+        @if(($bottomCartCount ?? 0) > 0)
+            <span class="modern-bottom-badge">{{ $bottomCartCount ?? 0 }}</span>
+        @endif
+    </a>
+    <a href="{{ route('wishlists') }}" class="modern-bottom-link">
+        <i class="czi-heart"></i>
+        <span>{{ translate('wishlist') }}</span>
+        @if(($bottomWishlistCount ?? 0) > 0)
+            <span class="modern-bottom-badge">{{ $bottomWishlistCount ?? 0 }}</span>
+        @endif
+    </a>
+    @if(auth('customer')->check())
+        <a href="{{ route('user-account') }}" class="modern-bottom-link">
+            <i class="czi-user"></i>
+            <span>{{ translate('account') }}</span>
+        </a>
+    @else
+        <a href="{{ route('customer.auth.login') }}" class="modern-bottom-link">
+            <i class="czi-user"></i>
+            <span>{{ translate('sign_in') }}</span>
+        </a>
+    @endif
+</nav>
+
 <div class="floating-btn-grp">
     <div class="__floating-btn">
-        @php($whatsapp = getWebConfig(name: 'whatsapp'))
+        @php
+            $whatsapp = getWebConfig(name: 'whatsapp');
+        @endphp
         @if(isset($whatsapp['status']) && $whatsapp['status'] == 1 )
             <div class="wa-widget-send-button">
                 <a href="https://wa.me/{{ $whatsapp['phone'] }}?text=Hello%20there!" target="_blank">
@@ -243,7 +300,9 @@
     $(document).ready(function () {
         $('#popup-modal').modal('show');
     });
-    @php(\Illuminate\Support\Facades\Cookie::queue('popup_banner', 'off', 1))
+    @php
+        \Illuminate\Support\Facades\Cookie::queue('popup_banner', 'off', 1);
+    @endphp
     @endif
 
     @if ($errors->any())
@@ -280,7 +339,9 @@
         })
     }
 
-    @php($cookie = $web_config['cookie_setting'] ? json_decode($web_config['cookie_setting']['value'], true):null)
+    @php
+        $cookie = $web_config['cookie_setting'] ? json_decode($web_config['cookie_setting']['value'], true) : null;
+    @endphp
     let cookie_content = `
         <div class="cookie-section">
             <div class="container">
@@ -329,6 +390,20 @@
         setInterval(checkDemoResetTime, 60000);
     </script>
 @endif
+
+<script>
+    (function () {
+        const hideLoader = () => {
+            const loader = document.getElementById('pageLoader') || document.getElementById('loading');
+            if (!loader) return;
+            loader.classList.add('d--none');
+        };
+        window.addEventListener('load', hideLoader, { once: true });
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(hideLoader, 5000);
+        });
+    })();
+</script>
 
 @stack('script')
 

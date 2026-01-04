@@ -17,12 +17,12 @@
                     <button type="button"
                         class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-700 rounded-full h-10 w-10 shadow"
                         data-slider-prev>
-                        ‹
+                        &lt;
                     </button>
                     <button type="button"
                         class="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-700 rounded-full h-10 w-10 shadow"
                         data-slider-next>
-                        ›
+                        &gt;
                     </button>
                 </div>
                 <div class="grid grid-cols-4 gap-4">
@@ -666,125 +666,136 @@
             </div>
         </div>
     </div>
+
+    @once
+    <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const toggle = document.getElementById('reviewToggle');
+                const form = document.getElementById('reviewForm');
+                if (!toggle || !form) return;
+                toggle.addEventListener('click', () => {
+                    form.classList.toggle('hidden');
+                });
+            });
+        </script>
+    
+    <script>
+            (function initProductDetail() {
+                const run = () => {
+                    const mainImage = document.getElementById('pd-main-image');
+                    if (!mainImage || mainImage.dataset.initialized === 'true') return;
+                    mainImage.dataset.initialized = 'true';
+    
+                    // Slider
+                    const thumbs = Array.from(document.querySelectorAll('[data-thumb]'));
+                    let current = 0;
+                    const show = (idx) => {
+                        if (!thumbs.length) return;
+                        current = (idx + thumbs.length) % thumbs.length;
+                        const img = thumbs[current].querySelector('img').src;
+                        mainImage.src = img;
+                        thumbs.forEach((t, i) => t.classList.toggle('border-blue-600', i === current));
+                        thumbs.forEach((t, i) => t.classList.toggle('border-transparent', i !== current));
+                    };
+                    thumbs.forEach((btn, idx) => btn.addEventListener('click', () => show(idx)));
+                    document.querySelector('[data-slider-prev]')?.addEventListener('click', () => show(current - 1));
+                    document.querySelector('[data-slider-next]')?.addEventListener('click', () => show(current + 1));
+    
+                    // Tabs
+                    const tabButtons = document.querySelectorAll('[role="tab"]');
+                    const tabPanels = document.querySelectorAll('[role="tabpanel"]');
+                    if (!tabButtons.length || !tabPanels.length) return;
+    
+                    tabButtons.forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const targetId = btn.getAttribute('aria-controls');
+                            tabButtons.forEach(b => {
+                                const isActive = b === btn;
+                                b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                                b.setAttribute('data-state', isActive ? 'active' : 'inactive');
+                                b.setAttribute('tabindex', isActive ? '0' : '-1');
+                            });
+                            tabPanels.forEach(panel => {
+                                const isActive = panel.id === targetId;
+                                panel.setAttribute('data-state', isActive ? 'active' :
+                                    'inactive');
+                                panel.toggleAttribute('hidden', !isActive);
+                            });
+                        });
+                    });
+    
+                    const slider = document.querySelector('[data-related-slider]');
+                    const prevBtn = document.querySelector('[data-related-prev]');
+                    const nextBtn = document.querySelector('[data-related-next]');
+                    if (slider && prevBtn && nextBtn) {
+                        const scrollByCard = (direction) => {
+                            const card = slider.querySelector(':scope > div');
+                            const amount = card ? card.getBoundingClientRect().width + 24 : 320;
+                            slider.scrollBy({
+                                left: direction * amount,
+                                behavior: 'smooth'
+                            });
+                        };
+                        prevBtn.addEventListener('click', () => scrollByCard(-1));
+                        nextBtn.addEventListener('click', () => scrollByCard(1));
+                    }
+    
+                    if (slider) {
+                        let isDown = false;
+                        let startX = 0;
+                        let scrollLeft = 0;
+                        let moved = false;
+    
+                        slider.addEventListener('pointerdown', (event) => {
+                            if (event.pointerType === 'mouse' && event.button !== 0) return;
+                            isDown = true;
+                            moved = false;
+                            startX = event.clientX;
+                            scrollLeft = slider.scrollLeft;
+                            slider.setPointerCapture(event.pointerId);
+                        });
+    
+                        slider.addEventListener('pointermove', (event) => {
+                            if (!isDown) return;
+                            const dx = event.clientX - startX;
+                            if (Math.abs(dx) > 5) moved = true;
+                            slider.scrollLeft = scrollLeft - dx;
+                        });
+    
+                        const endDrag = (event) => {
+                            if (!isDown) return;
+                            isDown = false;
+                            slider.releasePointerCapture(event.pointerId);
+                            if (moved) {
+                                event.preventDefault();
+                            }
+                        };
+    
+                        slider.addEventListener('pointerup', endDrag);
+                        slider.addEventListener('pointercancel', endDrag);
+                    }
+                };
+    
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', run);
+                } else {
+                    run();
+                }
+    
+                window.addEventListener('livewire:navigated', run);
+            })();
+        </script>
+    @endonce
 </div>
 
-@push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const toggle = document.getElementById('reviewToggle');
-            const form = document.getElementById('reviewForm');
-            if (!toggle || !form) return;
-            toggle.addEventListener('click', () => {
-                form.classList.toggle('hidden');
-            });
-        });
-    </script>
-@endpush
-@push('scripts')
-    <script>
-        (function initProductDetail() {
-            const run = () => {
-                const mainImage = document.getElementById('pd-main-image');
-                if (!mainImage || mainImage.dataset.initialized === 'true') return;
-                mainImage.dataset.initialized = 'true';
 
-                // Slider
-                const thumbs = Array.from(document.querySelectorAll('[data-thumb]'));
-                let current = 0;
-                const show = (idx) => {
-                    if (!thumbs.length) return;
-                    current = (idx + thumbs.length) % thumbs.length;
-                    const img = thumbs[current].querySelector('img').src;
-                    mainImage.src = img;
-                    thumbs.forEach((t, i) => t.classList.toggle('border-blue-600', i === current));
-                    thumbs.forEach((t, i) => t.classList.toggle('border-transparent', i !== current));
-                };
-                thumbs.forEach((btn, idx) => btn.addEventListener('click', () => show(idx)));
-                document.querySelector('[data-slider-prev]')?.addEventListener('click', () => show(current - 1));
-                document.querySelector('[data-slider-next]')?.addEventListener('click', () => show(current + 1));
 
-                // Tabs
-                const tabButtons = document.querySelectorAll('[role="tab"]');
-                const tabPanels = document.querySelectorAll('[role="tabpanel"]');
-                if (!tabButtons.length || !tabPanels.length) return;
 
-                tabButtons.forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const targetId = btn.getAttribute('aria-controls');
-                        tabButtons.forEach(b => {
-                            const isActive = b === btn;
-                            b.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                            b.setAttribute('data-state', isActive ? 'active' : 'inactive');
-                            b.setAttribute('tabindex', isActive ? '0' : '-1');
-                        });
-                        tabPanels.forEach(panel => {
-                            const isActive = panel.id === targetId;
-                            panel.setAttribute('data-state', isActive ? 'active' :
-                                'inactive');
-                            panel.toggleAttribute('hidden', !isActive);
-                        });
-                    });
-                });
 
-                const slider = document.querySelector('[data-related-slider]');
-                const prevBtn = document.querySelector('[data-related-prev]');
-                const nextBtn = document.querySelector('[data-related-next]');
-                if (slider && prevBtn && nextBtn) {
-                    const scrollByCard = (direction) => {
-                        const card = slider.querySelector(':scope > div');
-                        const amount = card ? card.getBoundingClientRect().width + 24 : 320;
-                        slider.scrollBy({
-                            left: direction * amount,
-                            behavior: 'smooth'
-                        });
-                    };
-                    prevBtn.addEventListener('click', () => scrollByCard(-1));
-                    nextBtn.addEventListener('click', () => scrollByCard(1));
-                }
 
-                if (slider) {
-                    let isDown = false;
-                    let startX = 0;
-                    let scrollLeft = 0;
-                    let moved = false;
 
-                    slider.addEventListener('pointerdown', (event) => {
-                        if (event.pointerType === 'mouse' && event.button !== 0) return;
-                        isDown = true;
-                        moved = false;
-                        startX = event.clientX;
-                        scrollLeft = slider.scrollLeft;
-                        slider.setPointerCapture(event.pointerId);
-                    });
 
-                    slider.addEventListener('pointermove', (event) => {
-                        if (!isDown) return;
-                        const dx = event.clientX - startX;
-                        if (Math.abs(dx) > 5) moved = true;
-                        slider.scrollLeft = scrollLeft - dx;
-                    });
 
-                    const endDrag = (event) => {
-                        if (!isDown) return;
-                        isDown = false;
-                        slider.releasePointerCapture(event.pointerId);
-                        if (moved) {
-                            event.preventDefault();
-                        }
-                    };
 
-                    slider.addEventListener('pointerup', endDrag);
-                    slider.addEventListener('pointercancel', endDrag);
-                }
-            };
 
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', run);
-            } else {
-                run();
-            }
 
-            window.addEventListener('livewire:navigated', run);
-        })();
-    </script>
-@endpush

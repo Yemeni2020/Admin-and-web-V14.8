@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'home' => 'theme-views.home',
+    'home' => 'theme-views.livewire.home',
     'product_search_result' => 'theme-views.partials._search-result',
     'privacy_policy_page' => 'theme-views.pages.privacy-policy',
     'refund_policy_page' => 'theme-views.pages.refund-policy',

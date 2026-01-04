@@ -3,8 +3,13 @@
 namespace App\Services;
 
 use App\Enums\SessionKey;
+use App\Models\Cart;
+use App\Models\Product;
 use App\Traits\CalculatorTrait;
+use App\Utils\CartManager;
+use App\Utils\Helpers;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -377,5 +382,98 @@ class CartService
             'customerName' => $customerName,
             'customerPhone' => $customerPhone
         ];
+    }
+
+    public function getCart(): array
+    {
+        $cartItems = CartManager::get_cart();
+        $items = [];
+
+        foreach ($cartItems as $cartItem) {
+            $product = $cartItem->product;
+            $price = max((float) $cartItem->price - (float) $cartItem->discount, 0);
+            $image = getStorageImages($product?->thumbnail_full_url, 'product');
+
+            $items[] = [
+                'id' => (int) $cartItem->id,
+                'name' => $product?->name ?? $cartItem->name ?? 'Item',
+                'slug' => $product?->slug ?? $cartItem->slug,
+                'image' => $image,
+                'price' => $price,
+                'quantity' => (int) $cartItem->quantity,
+            ];
+        }
+
+        return [
+            'items' => $items,
+            'count' => count($items),
+        ];
+    }
+
+    public function addProduct(int $productId, int $quantity = 1): array
+    {
+        $quantity = max(1, $quantity);
+        $product = Product::find($productId);
+
+        if (!$product) {
+            return ['status' => 0, 'message' => translate('Product_not_found')];
+        }
+
+        $request = new Request([
+            'id' => $productId,
+            'quantity' => $quantity,
+            'buy_now' => 0,
+            'shipping_method_exist' => 0,
+        ]);
+
+        $response = CartManager::add_to_cart($request);
+        $this->clearCouponSession();
+
+        return $response;
+    }
+
+    public function updateQuantity(int $cartItemId, int $quantity): array
+    {
+        $quantity = max(1, $quantity);
+        $request = new Request([
+            'key' => $cartItemId,
+            'quantity' => $quantity,
+            'buy_now' => 0,
+        ]);
+
+        $response = CartManager::update_cart_qty($request);
+        $this->clearCouponSession();
+
+        return $response;
+    }
+
+    public function removeItem(int $cartItemId): bool
+    {
+        $user = Helpers::getCustomerInformation();
+        $customerId = $user == 'offline' ? session('guest_id') : $user->id;
+        $isGuest = $user == 'offline' ? 1 : 0;
+
+        if (!$customerId) {
+            return false;
+        }
+
+        $deleted = Cart::where([
+            'id' => $cartItemId,
+            'customer_id' => $customerId,
+            'is_guest' => $isGuest,
+        ])->delete();
+
+        $this->clearCouponSession();
+
+        return $deleted > 0;
+    }
+
+    private function clearCouponSession(): void
+    {
+        session()->forget('coupon_code');
+        session()->forget('coupon_type');
+        session()->forget('coupon_bearer');
+        session()->forget('coupon_discount');
+        session()->forget('coupon_seller_id');
     }
 }
