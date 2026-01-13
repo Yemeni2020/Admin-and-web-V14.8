@@ -1,6 +1,18 @@
-<x-layouts.app>
+@php
+    $productModel = $product ?? null;
+    $pageTitle = $productModel?->meta_title ?: ($productModel?->name ?? 'Product details');
+@endphp
+
+@push('css_or_js')
+    {{-- @include(VIEW_FILE_NAMES['product_seo_meta_content_partials'], [
+        
+        'product' => $productModel ?? $product,
+    ]) --}}
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/product-details.css') }}"/>
+@endpush
+
+<x-layouts.app title="{{ $pageTitle }}">
     @php
-        $productModel = $product ?? null;
         $productImage = $productModel ? getStorageImages($productModel?->thumbnail_full_url, 'product') : '';
         $categoryName = $productModel?->category?->name ?? 'Product';
         $summaryText = $productModel?->details
@@ -57,6 +69,136 @@
             ],
             $product,
         );
+
+        $productFillables = [];
+        if ($productModel) {
+            $formatFillableValue = function ($value) {
+                if (is_null($value) || $value === '') {
+                    return '-';
+                }
+                if (is_bool($value)) {
+                    return $value ? 'Yes' : 'No';
+                }
+                if (is_array($value) || $value instanceof \JsonSerializable) {
+                    return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                }
+                if ($value instanceof \DateTimeInterface) {
+                    return $value->format('Y-m-d H:i:s');
+                }
+                return (string) $value;
+            };
+            $categoryNames = [];
+            $categoryPayload = json_decode($productModel->category_ids ?? '[]', true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($categoryPayload)) {
+                $ids = array_filter(array_map(fn ($item) => data_get($item, 'id'), $categoryPayload));
+                if (!empty($ids)) {
+                    $categoryNames = \App\Models\Category::whereIn('id', $ids)->pluck('name', 'id')->toArray();
+                }
+            }
+
+            $jsonFieldHandlers = [
+                'colors' => fn ($data) => collect($data)->filter()->values()->map(fn ($value) => is_string($value) ? $value : json_encode($value))->implode(', '),
+                'choice_options' => fn ($data) => collect($data)->map(function ($choice) {
+                    $title = $choice['title'] ?? ($choice['name'] ?? 'Option');
+                    $opts = is_array($choice['options']) ? implode(', ', $choice['options']) : (string) ($choice['options'] ?? '');
+                    return "{$title}: {$opts}";
+                })->implode(' | '),
+                'variation' => fn ($data) => collect($data)->map(function ($variant) {
+                    $parts = [];
+                    if (isset($variant['type'])) {
+                        $parts[] = "Type: {$variant['type']}";
+                    }
+                    if (isset($variant['price'])) {
+                        $parts[] = "Price: {$variant['price']}";
+                    }
+                    if (isset($variant['qty'])) {
+                        $parts[] = "Qty: {$variant['qty']}";
+                    }
+                    return implode(', ', $parts);
+                })->implode(' / '),
+                'digital_product_file_types' => fn ($data) => is_array($data) ? implode(', ', $data) : (string) ($data ?? ''),
+                'digital_product_extensions' => fn ($data) => is_array($data) ? implode(', ', $data) : (string) ($data ?? ''),
+            ];
+
+            $visibleFields = [
+                'name',
+                'slug',
+                'code',
+                'category_id',
+                'brand_id',
+                'unit',
+                'product_type',
+                'current_stock',
+                'minimum_order_qty',
+                'unit_price',
+                'discount',
+                'tax',
+                'shipping_cost',
+                'status',
+                'details',
+                'colors',
+                'choice_options',
+                'variation',
+                'category_ids',
+            ];
+
+            foreach ($productModel->getFillable() as $attribute) {
+                if (!in_array($attribute, $visibleFields, true)) {
+                    continue;
+                }
+                $formattedValue = $formatFillableValue($productModel->{$attribute});
+                if ($formattedValue === '-') {
+                    continue;
+                }
+                if (in_array($attribute, array_keys($jsonFieldHandlers), true) && is_string($formattedValue)) {
+                    $decoded = json_decode($formattedValue, true);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        $handler = $jsonFieldHandlers[$attribute];
+                        $formattedValue = $handler($decoded);
+                    }
+                    $productFillables[$attribute] = $formattedValue ?: '-';
+                    continue;
+                }
+                if ($attribute === 'category_ids' && is_string($formattedValue)) {
+                    $decoded = json_decode($formattedValue, true);
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                        $lines = [];
+                        foreach ($decoded as $item) {
+                            $id = data_get($item, 'id');
+                            $position = data_get($item, 'position');
+                            $label = $id ? ($categoryNames[$id] ?? "ID {$id}") : 'Category';
+                            $details = $position ? "pos {$position}" : null;
+                            $lines[] = trim($label . ($details ? " ({$details})" : ''));
+                        }
+                        $formattedValue = implode(', ', array_filter($lines));
+                    }
+                }
+                if (strip_tags($formattedValue) !== $formattedValue) {
+                    $productFillables[$attribute] = new \Illuminate\Support\HtmlString($formattedValue);
+                    continue;
+                }
+                $productFillables[$attribute] = $formattedValue;
+            }
+        }
+
+        $colorOptions = [];
+        if ($productModel && !empty($productModel->colors)) {
+            $decodedColors = json_decode($productModel->colors, true);
+            if (is_array($decodedColors)) {
+                $colorOptions = array_values($decodedColors);
+            }
+        }
+
+        $choiceOptions = [];
+        if ($productModel && !empty($productModel->choice_options)) {
+            $decodedChoices = json_decode($productModel->choice_options, true);
+            if (is_array($decodedChoices)) {
+                $choiceOptions = array_map(fn ($choice) => is_array($choice) ? $choice : (array) $choice, $decodedChoices);
+            }
+        }
+
+        $minimumOrderQty = (int) ($productModel->minimum_order_qty ?? 1);
+        $availableStock = (int) ($productModel->current_stock ?? 0);
     @endphp
 
     {{-- <main class="bg-slate-50 min-h-screen">
@@ -252,7 +394,7 @@
         </section>
     </main> --}}
     {{-- $productImage --}}
-    <div class="bg-white py-12">
+    <div class="bg-white py-12" data-product-detail>
         <div class="container mx-auto px-4 sm:px-6 lg:px-10">
             <nav class="flex text-sm text-slate-500 mb-8">
                 <a href="/" class="hover:text-blue">Home</a>
@@ -265,17 +407,20 @@
             <div class="grid lg:grid-cols-2 gap-12 mb-16">
                 <div class="space-y-4">
                     <div class="relative aspect-square bg-white rounded-2xl overflow-hidden border-slate-100 shadow-sm">
-                        <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}"
+                        <img id="pd-main-image" src="{{ $product['image'] }}" alt="{{ $product['name'] }}"
                             class="w-full h-full object-cover transition duration-300">
                         <button type="button"
-                            class="absolute.left-3.top-1/2.-translate-y-1/2.bg-white/80.hover:bg-white.text-slate-700.rounded-full.h-10.w-10"
+                            class="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 px-2 py-2 text-slate-700 shadow ring-1 ring-slate-200 transition hover:bg-white"
+                            aria-label="Previous image"
                             data-slider-prev>
-                            < </button>
-                                <button type="button"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-700 rounded-full h-10 w-10 shadow"
-                                    data-slider-next>
-                                    ›
-                                </button>
+                            <span aria-hidden="true" class="text-lg font-semibold leading-none">&lsaquo;</span>
+                        </button>
+                        <button type="button"
+                            class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 px-2 py-2 text-slate-700 shadow ring-1 ring-slate-200 transition hover:bg-white"
+                            aria-label="Next image"
+                            data-slider-next>
+                            <span aria-hidden="true" class="text-lg font-semibold leading-none">&rsaquo;</span>
+                        </button>
                     </div>
                     <div class="grid grid-cols-4 gap-4">
                         @foreach ($productThumbs as $idx => $thumb)
@@ -323,84 +468,94 @@
                         <span class="text-slate-400 line-through mb-1.5"><x-currency :amount="number_format($product['old_price'], 2)" /></span>
                     </div>
                     <form class="space-y-8">
-                        <div>
-                            <h2 class="text-sm font-semibold text-slate-800">Color</h2>
-                            <fieldset aria-label="Choose a color" class="mt-4">
-                                <div class="flex items-center ">
-                                    <label
-                                        class="inline-flex items-center justify-center rounded-full border border-slate-200 p-1 cursor-pointer hover:border-blue-500 transition">
-                                        <input type="radio" name="color" value="black" checked
-                                            class="sr-only peer">
-                                        <span
-                                            class="h-8 w-8 rounded-full bg-slate-900 peer-checked:ring-2 peer-checked:ring-blue-500 peer-checked:ring-offset-2 peer-checked:ring-offset-white sm:h-10 sm:w-10"></span>
-                                        <span class="sr-only">Black</span>
-                                    </label>
-                                    <label
-                                        class="inline-flex items-center justify-center rounded-full border border-slate-200 p-1 cursor-pointer hover:border-blue-500 transition">
-                                        <input type="radio" name="color" value="heather-grey" class="sr-only peer">
-                                        <span
-                                            class="h-8 w-8 rounded-full bg-slate-300 peer-checked:ring-2 peer-checked:ring-blue-500 peer-checked:ring-offset-2 peer-checked:ring-offset-white sm:h-10 sm:w-10"></span>
-                                        <span class="sr-only">Heather Grey</span>
-                                    </label>
-                                </div>
-                            </fieldset>
-                        </div>
-
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h2 class="text-sm font-semibold text-slate-800">Size</h2>
-                                <a href="#" class="text-sm font-semibold text-blue-600 hover:underline">See sizing
-                                    chart</a>
+                        @csrf
+                        @if (!empty($colorOptions))
+                            <div>
+                                <h2 class="text-sm font-semibold text-slate-800">Color</h2>
+                                <fieldset aria-label="Choose a color" class="mt-4">
+                                    <div class="flex flex-wrap gap-3">
+                                        @foreach ($colorOptions as $index => $color)
+                                            <label
+                                                class="relative inline-flex items-center justify-center rounded-full border border-slate-200 p-1 transition hover:border-blue-500">
+                                                <input type="radio" name="color" value="{{ $color }}"
+                                                    {{ $index === 0 ? 'checked' : '' }} class="sr-only peer" />
+                                                <span
+                                                    class="h-9 w-9 rounded-full border border-slate-200 shadow-sm transition peer-checked:border-blue-500 peer-checked:ring-2 peer-checked:ring-blue-500 peer-checked:ring-offset-2 peer-checked:ring-offset-white"
+                                                    style="background-color: {{ $color }};">
+                                                </span>
+                                                <span class="sr-only">{{ $color }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </fieldset>
                             </div>
-                            <fieldset aria-label="Choose a size">
-                                <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
-                                    @foreach (['XXS', 'XS', 'S', 'M', 'L', 'XL'] as $idx => $size)
-                                        @php($disabled = $size === 'XL')
-                                        <label
-                                            class="relative flex items-center justify-center rounded-xl border text-sm font-semibold py-2.5 cursor-pointer sm:text-sm sm:py-2.5 {{ $disabled ? 'opacity-50 cursor-not-allowed bg-slate-100 border-slate-200' : 'border-slate-200 hover:border-blue-500 hover:text-blue-700' }}">
-                                            <input type="radio" name="size" value="{{ strtolower($size) }}"
-                                                {{ $size === 'S' ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }}
-                                                class="sr-only peer">
-                                            <span
-                                                class="peer-checked:text-blue-700 peer-checked:border-blue-500">{{ $size }}</span>
-                                            <span
-                                                class="absolute inset-0 rounded-xl ring-2 ring-blue-500 ring-offset-2 ring-offset-white opacity-0 peer-checked:opacity-100 pointer-events-none transition"></span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            </fieldset>
-                        </div>
+                        @endif
 
-                        <div class="flex   gap-2 ">
+                        @foreach ($choiceOptions as $choice)
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h2 class="text-sm font-semibold text-slate-800">
+                                        {{ $choice['title'] ?? \Illuminate\Support\Str::headline(str_replace('_', ' ', $choice['name'] ?? 'Option')) }}
+                                    </h2>
+                                </div>
+                                <fieldset aria-label="Choose {{ strtolower($choice['title'] ?? $choice['name'] ?? 'option') }}">
+                                    <div class="grid grid-cols-3 gap-2 md:grid-cols-4 lg:grid-cols-6">
+                                        @foreach ($choice['options'] ?? [] as $index => $option)
+                                            <label
+                                                class="relative flex items-center justify-center rounded-xl border text-xs font-semibold sm:text-sm py-2 cursor-pointer transition {{ $index === 0 ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 hover:border-blue-500 hover:text-blue-700' }}">
+                                                <input type="radio" name="{{ $choice['name'] }}" value="{{ $option }}"
+                                                    {{ $index === 0 ? 'checked' : '' }} class="sr-only peer" />
+                                                <span class="relative z-10">{{ $option }}</span>
+                                                <span
+                                                    class="absolute inset-0 rounded-xl border-2 border-blue-500 opacity-0 transition peer-checked:opacity-100 pointer-events-none">
+                                                </span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </fieldset>
+                            </div>
+                        @endforeach
+
+                        <div class="flex flex-wrap gap-2">
                             <div
-                                class="flex w-full items-center justify-between border border-slate-200 rounded-full w-max">
-                                <button type="button" wire:click="decrement"
-                                    class="p-2 hover:text-blue-600 transition-colors sm:p-3">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round"
-                                        class="lucide lucide-minus w-4 h-4">
+                                class="flex w-max items-center justify-between border border-slate-200 rounded-full bg-white px-2 py-1 shadow-sm">
+                                <button type="button" data-quantity-control="decrement"
+                                    class="btn-number rounded-full p-2 text-slate-600 transition hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                    data-field="quantity"
+                                    data-type="minus"
+                                    data-producttype="{{ $product['product_type'] ?? '' }}">
+                                    <span class="sr-only">Decrease quantity</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-minus w-4 h-4">
                                         <path d="M5 12h14"></path>
                                     </svg>
                                 </button>
-                                <span class="w-12 text-center font-bold">{{ $quantity }}</span>
-                                <button type="button" wire:click="increment"
-                                    class="p-2 hover:text-blue-600 transition-colors sm:p-3">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round"
-                                        class="lucide lucide-plus w-4 h-4">
+                                <input type="number" name="quantity" min="{{ $minimumOrderQty }}"
+                                    max="{{ $availableStock > 0 ? $availableStock : $minimumOrderQty }}"
+                                    value="{{ $minimumOrderQty }}" data-quantity-input
+                                    class="input-number w-14 border-0 text-center text-base font-semibold text-slate-700 focus:outline-none"
+                                    data-producttype="{{ $product['product_type'] ?? '' }}"
+                                    aria-label="Quantity" />
+                                <button type="button" data-quantity-control="increment"
+                                    class="btn-number rounded-full p-2 text-slate-600 transition hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                    data-field="quantity"
+                                    data-type="plus"
+                                    data-producttype="{{ $product['product_type'] ?? '' }}">
+                                    <span class="sr-only">Increase quantity</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-plus w-4 h-4">
                                         <path d="M5 12h14"></path>
                                         <path d="M12 5v14"></path>
                                     </svg>
                                 </button>
                             </div>
                             <x-button type="submit" size="lg" variant="solid"
-                                class=" rounded-full px-6  sm:flex-1 sm:px-8">
+                                class="rounded-full px-6 sm:flex-1 sm:px-8">
                                 Add to cart
                             </x-button>
                         </div>
-
                     </form>
                     <div class="space-y-10">
 
@@ -439,361 +594,208 @@
                             </dl>
                         </section>
                     </div>
-                </div>
-            </div>
-            <div class="mb-24">
-                <div dir="ltr" data-orientation="horizontal" class="w-full" data-tabs>
-                    <div role="tablist" aria-orientation="horizontal"
-                        class="inline-flex items-center text-slate-500 w-full justify-start border-b border-slate-200 bg-transparent p-0 h-auto gap-8 rounded-none"
-                        tabindex="0" data-orientation="horizontal" style="outline: none;">
-                        <button type="button" role="tab" aria-selected="true"
-                            aria-controls="radix-:r2:-content-description" data-state="active"
-                            id="radix-:r2:-trigger-description"
-                            class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-blue-600 border-b-2 border-transparent rounded-none px-0 py-4 text-base"
-                            tabindex="-1" data-orientation="horizontal"
-                            data-radix-collection-item="">Description</button>
-                        <button type="button" role="tab" aria-selected="false"
-                            aria-controls="radix-:r2:-content-reviews" data-state="inactive"
-                            id="radix-:r2:-trigger-reviews"
-                            class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-blue-600 border-b-2 border-transparent rounded-none px-0 py-4 text-base"
-                            tabindex="0" data-orientation="horizontal" data-radix-collection-item="">Reviews
-                            ({{ $reviewCount }})</button>
-                        <button type="button" role="tab" aria-selected="false"
-                            aria-controls="radix-:r2:-content-shipping" data-state="inactive"
-                            id="radix-:r2:-trigger-shipping"
-                            class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-blue-600 border-b-2 border-transparent rounded-none px-0 py-4 text-base"
-                            tabindex="-1" data-orientation="horizontal" data-radix-collection-item="">Shipping &amp;
-                            Returns</button>
-                    </div>
-                    <div class="mt-8">
-                        <div data-state="active" data-orientation="horizontal" role="tabpanel"
-                            aria-labelledby="radix-:r2:-trigger-description" id="radix-:r2:-content-description"
-                            tabindex="0"
-                            class="mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 space-y-4 text-slate-600 leading-relaxed"
-                            hidden="">
-                            @if (count($descriptionParts) > 0)
-                                @foreach ($descriptionParts as $part)
-                                    <p>{{ $part }}</p>
-                                @endforeach
-                            @else
-                                <p>No description available.</p>
-                            @endif
-                        </div>
-                        <div data-state="inactive" data-orientation="horizontal" role="tabpanel"
-                            aria-labelledby="radix-:r2:-trigger-reviews" id="radix-:r2:-content-reviews"
-                            tabindex="0"
-                            class="mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
-                            <div class="grid md:grid-cols-2 gap-8">
-                                <div class="space-y-6">
-                                    <div class="bg-white p-6 rounded-xl border border-slate-100">
-                                        <div class="flex items-center justify-between mb-4">
-                                            <div class="flex items-center gap-3">
-                                                <div
-                                                    class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600">
-                                                    A</div>
-                                                <div>
-                                                    <h4 class="font-bold text-slate-900 text-sm">Alex M.</h4>
-                                                    <div class="flex text-yellow-400">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <span class="text-xs text-slate-400">2 months ago</span>
-                                        </div>
-                                        <p class="text-slate-600 text-sm">Absolutely amazing quality! Fits my Honda
-                                            Civic
-                                            perfectly. Highly recommended.</p>
-                                    </div>
-                                    <div class="bg-white p-6 rounded-xl border border-slate-100">
-                                        <div class="flex items-center justify-between mb-4">
-                                            <div class="flex items-center gap-3">
-                                                <div
-                                                    class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600">
-                                                    S</div>
-                                                <div>
-                                                    <h4 class="font-bold text-slate-900 text-sm">Sarah K.</h4>
-                                                    <div class="flex text-yellow-400">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 text-slate-300">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <span class="text-xs text-slate-400">1 month ago</span>
-                                        </div>
-                                        <p class="text-slate-600 text-sm">Good product, fast shipping. The installation
-                                            was
-                                            a bit tricky but the result is worth it.</p>
-                                    </div>
-                                    <div class="bg-white p-6 rounded-xl border border-slate-100">
-                                        <div class="flex items-center justify-between mb-4">
-                                            <div class="flex items-center gap-3">
-                                                <div
-                                                    class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600">
-                                                    J</div>
-                                                <div>
-                                                    <h4 class="font-bold text-slate-900 text-sm">James R.</h4>
-                                                    <div class="flex text-yellow-400">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24"
-                                                            height="24" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2"
-                                                            stroke-linecap="round" stroke-linejoin="round"
-                                                            class="lucide lucide-star w-3 h-3 fill-current">
-                                                            <path
-                                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                                            </path>
-                                                        </svg>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <span class="text-xs text-slate-400">3 weeks ago</span>
-                                        </div>
-                                        <p class="text-slate-600 text-sm">Best accessory I've bought for my truck. Very
-                                            durable.</p>
-                                    </div>
-                                </div>
-                                <div class="bg-slate-50 p-8 rounded-2xl text-center h-fit">
-                                    <h3 class="text-2xl font-bold text-slate-900 mb-2">4.8/5</h3>
-                                    <div class="flex justify-center text-yellow-400 mb-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                            class="lucide lucide-star w-6 h-6 fill-current">
-                                            <path
-                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                            </path>
-                                        </svg>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                            class="lucide lucide-star w-6 h-6 fill-current">
-                                            <path
-                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                            </path>
-                                        </svg>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                            class="lucide lucide-star w-6 h-6 fill-current">
-                                            <path
-                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                            </path>
-                                        </svg>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                            class="lucide lucide-star w-6 h-6 fill-current">
-                                            <path
-                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                            </path>
-                                        </svg>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                            class="lucide lucide-star w-6 h-6 fill-current">
-                                            <path
-                                                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                                            </path>
-                                        </svg>
-                                    </div>
-                                    <p class="text-slate-500 mb-6">Based on 124 reviews</p>
-                                    <button id="reviewToggle" type="button"
-                                        class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 w-full">Write
-                                        a Review</button>
-                                    <div id="reviewForm"
-                                        class="hidden mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-left">
-                                        <form class="space-y-4">
-                                            <div class="grid gap-4 sm:grid-cols-2">
-                                                <div>
-                                                    <label class="text-xs font-semibold text-slate-500"
-                                                        for="reviewName">Name</label>
-                                                    <input id="reviewName" type="text" placeholder="Your name"
-                                                        class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200/60" />
-                                                </div>
-                                                <div>
-                                                    <label class="text-xs font-semibold text-slate-500"
-                                                        for="reviewEmail">Email</label>
-                                                    <input id="reviewEmail" type="email"
-                                                        placeholder="you@example.com"
-                                                        class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200/60" />
-                                                </div>
-                                            </div>
-                                            <div class="grid gap-4 sm:grid-cols-2">
-                                                <div>
-                                                    <label class="text-xs font-semibold text-slate-500"
-                                                        for="reviewRating">Rating</label>
-                                                    <select id="reviewRating"
-                                                        class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200/60">
-                                                        <option value="5">5 - Excellent</option>
-                                                        <option value="4">4 - Good</option>
-                                                        <option value="3">3 - Average</option>
-                                                        <option value="2">2 - Poor</option>
-                                                        <option value="1">1 - Terrible</option>
-                                                    </select>
-                                                </div>
-                                                <div>
-                                                    <label class="text-xs font-semibold text-slate-500"
-                                                        for="reviewTitle">Title</label>
-                                                    <input id="reviewTitle" type="text" placeholder="Summary"
-                                                        class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200/60" />
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <label class="text-xs font-semibold text-slate-500"
-                                                    for="reviewMessage">Review</label>
-                                                <textarea id="reviewMessage" rows="4" placeholder="Share your experience..."
-                                                    class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200/60"></textarea>
-                                            </div>
-                                            <button type="submit"
-                                                class="inline-flex items-center justify-center rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white hover:bg-zinc-800 active:scale-[0.98]">
-                                                Submit Review
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div data-state="inactive" data-orientation="horizontal" role="tabpanel"
-                            aria-labelledby="radix-:r2:-trigger-shipping" id="radix-:r2:-content-shipping"
-                            tabindex="0"
-                            class="mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 text-slate-600 leading-relaxed"
-                            hidden="">
-                            <h4 class="font-bold text-slate-900 mb-2">Shipping Information</h4>
-                            <p class="mb-4">We offer free standard shipping on all orders over $100 within the
-                                continental United States. Standard shipping typically takes 3-5 business days.
-                                Expedited
-                                shipping options are available at checkout.</p>
-                            <h4 class="font-bold text-slate-900 mb-2">Returns Policy</h4>
-                            <p>If you are not 100% satisfied with your purchase, you can return the product and get a
-                                full
-                                refund or exchange the product for another one, be it similar or not. You can return a
-                                product for up to 30 days from the date you purchased it.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+              </div>
+          </div>
+              <div class="mb-24">
+                  <div dir="ltr" data-orientation="horizontal" class="w-full" data-tabs>
+                      <div role="tablist" aria-orientation="horizontal"
+                          class="inline-flex items-center text-slate-500 w-full justify-start border-b border-slate-200 bg-transparent p-0 h-auto gap-8 rounded-none"
+                          tabindex="0" data-orientation="horizontal" style="outline: none;">
+                          <button type="button" role="tab" aria-selected="true"
+                              aria-controls="radix-:r2:-content-description" data-state="active"
+                              id="radix-:r2:-trigger-description"
+                              data-tab-trigger="description"
+                              class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-blue-600 border-b-2 border-transparent rounded-none px-0 py-4 text-base"
+                              tabindex="-1" data-orientation="horizontal"
+                              data-radix-collection-item="">Description</button>
+                          <button type="button" role="tab" aria-selected="false"
+                              aria-controls="radix-:r2:-content-reviews" data-state="inactive"
+                              id="radix-:r2:-trigger-reviews"
+                              data-tab-trigger="reviews"
+                              class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-blue-600 border-b-2 border-transparent rounded-none px-0 py-4 text-base"
+                              tabindex="0" data-orientation="horizontal" data-radix-collection-item="">Reviews
+                              ({{ $reviewCount }})</button>
+                          <button type="button" role="tab" aria-selected="false"
+                              aria-controls="radix-:r2:-content-shipping" data-state="inactive"
+                              id="radix-:r2:-trigger-shipping"
+                              data-tab-trigger="shipping"
+                              class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-blue-600 border-b-2 border-transparent rounded-none px-0 py-4 text-base"
+                              tabindex="-1" data-orientation="horizontal" data-radix-collection-item="">Shipping &
+                              Returns</button>
+                      </div>
+                      <div class="mt-8">
+                          <div data-state="active" data-orientation="horizontal" role="tabpanel"
+                              aria-labelledby="radix-:r2:-trigger-description" id="radix-:r2:-content-description"
+                              tabindex="0"
+                              data-tab-content="description"
+                          class="mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 space-y-6 text-slate-600 leading-relaxed">
+                              <div class="space-y-6">
+                                  <div class="space-y-3">
+                                      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">Overview</p>
+                                      @if (count($descriptionParts) > 0)
+                                          @foreach ($descriptionParts as $part)
+                                              <p>{{ $part }}</p>
+                                          @endforeach
+                                      @else
+                                          <p class="text-sm text-slate-500">No description available.</p>
+                                      @endif
+                                  </div>
+                                  @if (!empty($productFillables))
+                                      <div class="space-y-3">
+                                          <h3 class="text-lg font-semibold text-slate-900">Product records</h3>
+                                          <div class="grid gap-3 sm:grid-cols-2">
+                                              @foreach ($productFillables as $field => $value)
+                                              <div class="rounded-2xl border border-slate-100 bg-white px-4 py-3 text-sm">
+                                                  <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+                                                      {{ \Illuminate\Support\Str::headline(str_replace('_', ' ', $field)) }}
+                                                  </p>
+                                                  <p class="mt-1 text-sm text-slate-700 break-words">
+                                                      @if ($value instanceof \Illuminate\Support\HtmlString)
+                                                          {!! $value !!}
+                                                      @else
+                                                          {{ $value }}
+                                                      @endif
+                                                  </p>
+                                              </div>
+                                              @endforeach
+                                          </div>
+                                      </div>
+                                  @endif
+                              </div>
+                          </div>
+                          <div data-state="inactive" data-orientation="horizontal" role="tabpanel"
+                              aria-labelledby="radix-:r2:-trigger-reviews" id="radix-:r2:-content-reviews"
+                              tabindex="0"
+                              data-tab-content="reviews"
+                          class="mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 space-y-6">
+                              @php
+                                  $displayReviews = collect($reviewsList)->take(3);
+                              @endphp
+                              <div class="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
+                                  <div class="rounded-2xl border border-slate-100 p-6 bg-white shadow-sm">
+                                      <div class="flex items-center justify-between">
+                                          <div>
+                                              <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+                                                  Average rating
+                                              </p>
+                                              <p class="text-3xl font-bold text-slate-900">
+                                                  {{ number_format($ratingValue, 1) }}/5
+                                              </p>
+                                          </div>
+                                          <p class="text-sm text-slate-500">{{ $reviewCount }} {{ translate('reviews') }}</p>
+                                      </div>
+                                      <div class="mt-3 flex items-center gap-1 text-yellow-400">
+                                          @for ($i = 0; $i < 5; $i++)
+                                              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                  stroke-linecap="round" stroke-linejoin="round"
+                                                  class="lucide lucide-star w-4 h-4 {{ $i < floor($ratingValue) ? 'fill-current' : 'text-slate-300' }}">
+                                                  <path
+                                                      d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
+                                                  </path>
+                                              </svg>
+                                          @endfor
+                                      </div>
+                                  </div>
+                                  <div class="rounded-2xl border border-slate-100 p-6 bg-white shadow-sm">
+                                      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">Details</p>
+                                      <ul class="mt-3 space-y-2 text-sm text-slate-600">
+                                          <li>Min order: {{ $product['minimum_order_qty'] ?? 1 }}</li>
+                                          <li>Stock: {{ $productModel?->current_stock ?? 0 }}</li>
+                                          <li>Seller: {{ $productModel?->seller?->shop->name ?? 'In-house' }}</li>
+                                          <li>Request status: {{ $productModel?->request_status == 1 ? 'Active' : 'Closed' }}</li>
+                                      </ul>
+                                  </div>
+                              </div>
+                              <div class="space-y-3">
+                                  @if ($displayReviews->isEmpty())
+                                      <div class="rounded-2xl border border-slate-100 bg-white p-6 text-sm text-slate-500">
+                                          No reviews yet.
+                                      </div>
+                                  @else
+                                      @foreach ($displayReviews as $review)
+                                          @php
+                                              $reviewRating = (int) data_get($review, 'rating', 0);
+                                              $reviewName = trim((string) data_get($review, 'customer.f_name', 'Review') . ' ' . (string) data_get($review, 'customer.l_name', ''));
+                                              if ($reviewName === '') {
+                                                  $reviewName = 'Review';
+                                              }
+                                              $reviewDate = data_get($review, 'created_at');
+                                              $reviewDateLabel = $reviewDate ? $reviewDate->format('M d, Y') : '';
+                                              $reviewBody = data_get($review, 'comment', '');
+                                          @endphp
+                                          <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+                                              <div class="flex items-center justify-between">
+                                                  <p class="font-semibold text-slate-900">{{ $reviewName }}</p>
+                                                  <span class="text-xs text-slate-400">{{ $reviewDateLabel }}</span>
+                                              </div>
+                                              <div class="mt-2 flex items-center gap-2 text-sm text-yellow-400">
+                                                  @for ($i = 0; $i < 5; $i++)
+                                                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                          stroke-linecap="round" stroke-linejoin="round"
+                                                          class="lucide lucide-star w-3 h-3 {{ $i < $reviewRating ? 'fill-current' : 'text-slate-300' }}">
+                                                          <path
+                                                              d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
+                                                          </path>
+                                                      </svg>
+                                                  @endfor
+                                              </div>
+                                              <p class="mt-3 text-sm text-slate-600">{{ $reviewBody }}</p>
+                                          </div>
+                                      @endforeach
+                                      @if ($reviewCount > $displayReviews->count())
+                                          <p class="text-xs text-slate-500">
+                                              Showing {{ $displayReviews->count() }} of {{ $reviewCount }} reviews.
+                                          </p>
+                                      @endif
+                                  @endif
+                              </div>
+                          </div>
+                          <div data-state="inactive" data-orientation="horizontal" role="tabpanel"
+                              aria-labelledby="radix-:r2:-trigger-shipping" id="radix-:r2:-content-shipping"
+                              tabindex="0"
+                              data-tab-content="shipping"
+                          class="mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 space-y-4 text-slate-600 leading-relaxed"
+                          >
+                              <div class="rounded-2xl border border-slate-100 bg-white p-6">
+                                  <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+                                      Shipping cost
+                                  </p>
+                                  <p class="text-sm text-slate-600 mt-2">
+                                      @if (($productModel?->shipping_cost ?? 0) > 0)
+                                          <x-currency :amount="number_format($productModel->shipping_cost, 2)" />
+                                      @else
+                                          Calculated at checkout
+                                      @endif
+                                  </p>
+                              </div>
+                              <div class="rounded-2xl border border-slate-100 bg-white p-6">
+                                  <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+                                      Availability
+                                  </p>
+                                  <p class="text-sm text-slate-600 mt-1">Stock: {{ $productModel?->current_stock ?? 0 }}</p>
+                                  <p class="text-sm text-slate-600">Min order: {{ $product['minimum_order_qty'] ?? 1 }}</p>
+                                  <p class="text-sm text-slate-600">
+                                      Free shipping:
+                                      {{ $productModel?->free_shipping ? 'Yes' : 'No' }}
+                                  </p>
+                              </div>
+                              <div class="rounded-2xl border border-slate-100 bg-white p-6">
+                                  <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+                                      Fulfillment
+                                  </p>
+                                  <p class="text-sm text-slate-600 mt-1">
+                                      {{ $productModel?->product_type === 'digital' ? 'Available for instant download.' : 'Ships within 2-4 business days.' }}
+                                  </p>
+                                  <p class="text-sm text-slate-600">
+                                      {{ $productModel?->request_status == 1 ? 'Active product' : 'Not available' }}
+                                  </p>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
             <div class="border-t border-slate-200 pt-16">
                 <div class="flex items-center justify-between gap-4 mb-8">
                     <h2 class="text-2xl font-bold text-slate-900">You Might Also Like</h2>
@@ -965,27 +967,56 @@
                 document.querySelector('[data-slider-next]')?.addEventListener('click', () => show(current + 1));
 
                 // Tabs
-                const tabButtons = document.querySelectorAll('[role="tab"]');
-                const tabPanels = document.querySelectorAll('[role="tabpanel"]');
-                if (!tabButtons.length || !tabPanels.length) return;
+                const tabsRoot = document.querySelector('[data-tabs]');
+                if (tabsRoot && tabsRoot.dataset.initialized !== 'true') {
+                    tabsRoot.dataset.initialized = 'true';
+                    const tabButtons = tabsRoot.querySelectorAll('[role="tab"]');
+                    const tabPanels = tabsRoot.querySelectorAll('[role="tabpanel"]');
+                    if (tabButtons.length && tabPanels.length) {
+                        const setActiveTab = (targetId, trigger) => {
+                            if (!targetId) return;
+                            tabButtons.forEach((b) => {
+                                const isActive = b === trigger;
+                                b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                                b.setAttribute('data-state', isActive ? 'active' : 'inactive');
+                                b.setAttribute('tabindex', isActive ? '0' : '-1');
+                            });
+                            tabPanels.forEach((panel) => {
+                                const isActive = panel.id === targetId;
+                                panel.setAttribute('data-state', isActive ? 'active' : 'inactive');
+                                panel.toggleAttribute('hidden', !isActive);
+                            });
+                        };
 
-                tabButtons.forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const targetId = btn.getAttribute('aria-controls');
-                        tabButtons.forEach(b => {
-                            const isActive = b === btn;
-                            b.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                            b.setAttribute('data-state', isActive ? 'active' : 'inactive');
-                            b.setAttribute('tabindex', isActive ? '0' : '-1');
+                        tabButtons.forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                setActiveTab(btn.getAttribute('aria-controls'), btn);
+                            });
                         });
-                        tabPanels.forEach(panel => {
-                            const isActive = panel.id === targetId;
-                            panel.setAttribute('data-state', isActive ? 'active' :
-                                'inactive');
-                            panel.toggleAttribute('hidden', !isActive);
+
+                        const initialTab = tabButtons[0];
+                        if (initialTab) {
+                            setActiveTab(initialTab.getAttribute('aria-controls'), initialTab);
+                        }
+                    }
+                }
+
+                // Quantity controls
+                const quantityInput = document.querySelector('[data-quantity-input]');
+                const quantityControls = document.querySelectorAll('[data-quantity-control]');
+                if (quantityInput && quantityControls.length) {
+                    const minQty = parseInt(quantityInput.getAttribute('min'), 10) || 1;
+                    const maxAttr = parseInt(quantityInput.getAttribute('max'), 10);
+                    const maxQty = Number.isFinite(maxAttr) && maxAttr > 0 ? maxAttr : Infinity;
+                    quantityControls.forEach((control) => {
+                        control.addEventListener('click', () => {
+                            const direction = control.dataset.quantityControl === 'increment' ? 1 : -1;
+                            const current = parseInt(quantityInput.value, 10) || minQty;
+                            const next = Math.max(minQty, Math.min(maxQty, current + direction));
+                            quantityInput.value = next;
                         });
                     });
-                });
+                }
 
                 const slider = document.querySelector('[data-related-slider]');
                 const prevBtn = document.querySelector('[data-related-prev]');
@@ -1048,4 +1079,7 @@
             window.addEventListener('livewire:navigated', run);
         })();
     </script>
+@endpush
+@push('scripts')
+    <script src="{{ theme_asset(path: 'public/assets/front-end/js/product-details.js') }}"></script>
 @endpush

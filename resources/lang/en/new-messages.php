@@ -8659,4 +8659,10 @@ return [
 	"account" => "Account",
 	"You_have_not_any_order_yet" => "You have not any order yet",
 	"product_removed_from_the_wishlist" => "Product removed from the wishlist",
+	"no_attribute_found" => "No attribute found",
+	"Fast_Delivery" => "Fast Delivery",
+	"Safe_Payment" => "Safe Payment",
+	"In_stock" => "In stock",
+	"shop_the_latest_designs_and_trending_items" => "Shop the latest designs and trending items",
+	"new_arrivals_added_every_week" => "New arrivals added every week",
 ];

@@ -1,12 +1,14 @@
+@props(['title' => 'Otex'])
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Otex</title>
+    <title>{{ $title }}</title>
     @vite('resources/css/app.css')
     @livewireStyles
+    @stack('css_or_js')
     <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
     <script>
         window.tailwind = window.tailwind || {};

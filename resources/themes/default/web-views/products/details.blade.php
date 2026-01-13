@@ -17,12 +17,12 @@
                 <span>/</span>
                 <span class="text-slate-900 font-medium">{{ $product->name }}</span>
             </nav>
-            <div class="row g-4 modern-product-grid {{Session::get('direction') === "rtl" ? '__dir-rtl' : ''}}">
-                <div class="col-lg-9 col-12 space-y-8">
+            <div class="grid gap-10 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] modern-product-grid {{Session::get('direction') === "rtl" ? '__dir-rtl' : ''}}">
+                <div class="space-y-8">
 
                     <?php $guestCheckout = getWebConfig(name: 'guest_checkout'); ?>
-                    <div class="row g-4 align-items-start">
-                        <div class="col-lg-5 col-md-4 col-12 space-y-4">
+                    <div class="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+                        <div class="space-y-4">
                             <div class="cz-product-gallery rounded-2xl bg-white p-4 ring-1 ring-slate-200 shadow-sm modern-gallery">
                                 <div class="cz-preview rounded-2xl bg-white p-3 border border-slate-100 shadow-sm">
                                     <div id="sync1" class="owl-carousel owl-theme product-thumbnail-slider">
@@ -142,31 +142,25 @@
                             </div>
                         </div>
 
-                        <div class="col-lg-7 col-md-8 col-12 mt-md-0 mt-sm-3 web-direction space-y-6">
+                        <div class="space-y-6">
                             <div class="details __h-100 rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-sm space-y-6 modern-detail-panel">
                                 <h1 class="mb-1 __inline-24 text-3xl md:text-4xl font-bold text-slate-900">{{$product->name}}</h1>
-                                <div class="d-flex flex-wrap align-items-center mb-2 pro gap-2 text-sm text-slate-600">
-                                    <div class="star-rating me-2">
+                                <div class="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+                                    <div class="flex items-center gap-1 text-yellow-500">
                                         @for($inc=1;$inc<=5;$inc++)
                                             @if ($inc <= (int)$overallRating[0])
-                                                <i class="tio-star text-warning"></i>
+                                                <i class="tio-star"></i>
                                             @elseif ($overallRating[0] != 0 && $inc <= (int)$overallRating[0] + 1.1 && $overallRating[0] > ((int)$overallRating[0]))
-                                                <i class="tio-star-half text-warning"></i>
+                                                <i class="tio-star-half"></i>
                                             @else
-                                                <i class="tio-star-outlined text-warning"></i>
+                                                <i class="tio-star-outlined text-slate-300"></i>
                                             @endif
                                         @endfor
                                     </div>
-                                    <span
-                                        class="d-inline-block  align-middle mt-1 {{Session::get('direction') === "rtl" ? 'ml-md-2 ml-sm-0' : 'mr-md-2 mr-sm-0'}} fs-14 text-muted">({{$overallRating[0]}})</span>
-                                    <span
-                                        class="font-regular font-for-tab d-inline-block font-size-sm text-body align-middle mt-1 {{Session::get('direction') === "rtl" ? 'mr-1 ml-md-2 ml-1 pr-md-2 pr-sm-1 pl-md-2 pl-sm-1' : 'ml-1 mr-md-2 mr-1 pl-md-2 pl-sm-1 pr-md-2 pr-sm-1'}}"><span class="web-text-primary">{{$overallRating[1]}}</span> {{translate('reviews')}}</span>
-                                    <span class="__inline-25"></span>
-                                    <span
-                                        class="font-regular font-for-tab d-inline-block font-size-sm text-body align-middle mt-1 {{Session::get('direction') === "rtl" ? 'mr-1 ml-md-2 ml-1 pr-md-2 pr-sm-1 pl-md-2 pl-sm-1' : 'ml-1 mr-md-2 mr-1 pl-md-2 pl-sm-1 pr-md-2 pr-sm-1'}}"><span class="web-text-primary">{{$countOrder}}</span> {{translate('orders')}}   </span>
-                                    <span class="__inline-25">    </span>
-                                    <span
-                                        class="font-regular font-for-tab d-inline-block font-size-sm text-body align-middle mt-1 {{Session::get('direction') === "rtl" ? 'mr-1 ml-md-2 ml-0 pr-md-2 pr-sm-1 pl-md-2 pl-sm-1' : 'ml-1 mr-md-2 mr-0 pl-md-2 pl-sm-1 pr-md-2 pr-sm-1'}} text-capitalize"> <span class="web-text-primary countWishlist-{{ $product->id }}"> {{$countWishlist}}</span> {{translate('wish_listed')}} </span>
+                                    <span class="text-slate-500">({{$overallRating[0]}})</span>
+                                    <span class="text-slate-600"><span class="text-blue-600">{{$overallRating[1]}}</span> {{translate('reviews')}}</span>
+                                    <span class="text-slate-600"><span class="text-blue-600">{{$countOrder}}</span> {{translate('orders')}}</span>
+                                    <span class="text-slate-600"><span class="text-blue-600 countWishlist-{{ $product->id }}">{{$countWishlist}}</span> {{translate('wish_listed')}}</span>
                                 </div>
 
                                 @if($product['product_type'] == 'digital')
@@ -308,90 +302,72 @@
                                     @endforeach
 
                                     <div class="mt-3">
-                                        <div class="product-quantity d-flex flex-column __gap-15 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
-                                            <div class="d-flex align-items-center gap-3">
-                                                <div class="product-description-label text-dark font-bold mt-0">
-                                                    {{translate('quantity')}} :
+                                        <div class="flex flex-col gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
+                                            <div class="flex items-center gap-3">
+                                                <div class="text-sm font-semibold text-slate-700">
+                                                    {{ translate('quantity') }}:
                                                 </div>
-                                                <div class="d-flex justify-content-center align-items-center quantity-box border rounded-full border-base web-text-primary bg-white">
-                                                    <span class="input-group-btn">
-                                                        <button class="btn btn-number __p-10 web-text-primary rounded-full hover:text-blue-600" type="button"
-                                                                data-type="minus" data-field="quantity"
-                                                                disabled="disabled">
-                                                            -
-                                                        </button>
-                                                    </span>
+                                                <div class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1">
+                                                    <button class="text-slate-600 transition hover:text-blue-600 btn-number" type="button"
+                                                            data-type="minus" data-field="quantity" disabled="disabled">
+                                                        -
+                                                    </button>
                                                     <input type="text" name="quantity"
-                                                           class="form-control input-number text-center cart-qty-field __inline-29 border-0 font-bold"
+                                                           class="w-16 border-0 text-center text-sm font-bold text-slate-800 focus:outline-none"
                                                            placeholder="{{ translate('1') }}"
                                                            value="{{ $product->minimum_order_qty ?? 1 }}"
                                                            data-producttype="{{ $product->product_type }}"
                                                            min="{{ $product->minimum_order_qty ?? 1 }}"
                                                            max="{{$product['product_type'] == 'physical' ? $product->current_stock : 100}}">
-                                                    <span class="input-group-btn">
-                                                        <button class="btn btn-number __p-10 web-text-primary rounded-full hover:text-blue-600" type="button"
-                                                                data-producttype="{{ $product->product_type }}"
-                                                                data-type="plus" data-field="quantity">
-                                                                +
-                                                        </button>
-                                                    </span>
+                                                    <button class="text-slate-600 transition hover:text-blue-600 btn-number" type="button"
+                                                            data-producttype="{{ $product->product_type }}"
+                                                            data-type="plus" data-field="quantity">
+                                                        +
+                                                    </button>
                                                 </div>
                                                 <input type="hidden" class="product-generated-variation-code" name="product_variation_code" data-product-id="{{ $product['id'] }}">
                                                 <input type="hidden" value="" class="in_cart_key form-control w-50" name="key">
                                             </div>
                                             <div id="chosen_price_div">
-                                                <div
-                                                    class="d-none d-sm-flex justify-content-start align-items-center me-2">
-                                                    <div
-                                                        class="product-description-label text-dark font-bold text-capitalize">
-                                                        <strong>{{translate('total_price')}}</strong> :
-                                                    </div>
-                                                    &nbsp; <strong id="chosen_price" class="text-base"></strong>
-                                                    <small
-                                                        class="ms-2 font-regular">
-                                                        (<small>{{translate('tax')}} : </small>
-                                                        <small id="set-tax-amount"></small>)
-                                                    </small>
+                                                <div class="hidden items-center gap-3 text-sm text-slate-700 sm:flex">
+                                                    <span class="font-semibold">{{ translate('total_price') }}:</span>
+                                                    <span class="text-lg font-extrabold text-blue-600" id="chosen_price"></span>
+                                                    <span class="text-xs text-slate-400">
+                                                        ({{ translate('tax') }}: <span id="set-tax-amount"></span>)
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div class="__btn-grp mt-2 mb-3 d-none d-sm-flex flex-wrap gap-3">
+                                    <div class="flex flex-wrap gap-3">
                                         @if(($product->added_by == 'seller' && ($sellerTemporaryClose || (isset($product->seller->shop) && $product->seller->shop->vacation_status && $currentDate >= $sellerVacationStartDate && $currentDate <= $sellerVacationEndDate))) ||
                                          ($product->added_by == 'admin' && ($inHouseTemporaryClose || ($inHouseVacationStatus && $currentDate >= $inHouseVacationStartDate && $currentDate <= $inHouseVacationEndDate))))
-                                            <button class="btn btn-secondary rounded-full px-6 py-3 text-sm font-semibold shadow-sm" type="button" disabled>
+                                            <button class="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-500" type="button" disabled>
                                                 {{ translate('buy_now') }}
                                             </button>
-                                            <button class="btn btn--primary string-limit rounded-full px-6 py-3 text-sm font-semibold shadow-sm" type="button" disabled>
+                                            <button class="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-500" type="button" disabled>
                                                 {{ translate('add_to_cart') }}
                                             </button>
                                         @else
                                             <button type="button"
                                                 data-auth-status="{{($guestCheckout == 1 || Auth::guard('customer')->check() ? 'true':'false')}}"
                                                 data-route="{{ route('shop-cart') }}"
-                                                 class="btn btn-secondary element-center btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}} action-buy-now-this-product rounded-full px-6 py-3 text-sm font-semibold shadow-sm">
-                                                <span class="string-limit">{{ translate('buy_now') }}</span>
+                                                 class="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow transition hover:border-blue-500 hover:text-blue-600 action-buy-now-this-product">
+                                                <span>{{ translate('buy_now') }}</span>
                                             </button>
-                                            <button class="btn btn--primary element-center btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}} action-add-to-cart-form rounded-full px-6 py-3 text-sm font-semibold shadow-sm"
+                                            <button class="rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow transition hover:bg-blue-500 action-add-to-cart-form"
                                                 type="button" data-update-text="{{ translate('update_cart') }}" data-add-text="{{ translate('add_to_cart') }}">
-                                                <span class="string-limit">{{ translate('add_to_cart') }}</span>
+                                                <span>{{ translate('add_to_cart') }}</span>
                                             </button>
                                         @endif
-                                        <button type="button" data-product-id="{{ $product['id'] }}" class="btn __text-18px border d-none d-sm-block product-action-add-wishlist rounded-full px-4 py-3 text-sm font-semibold shadow-sm">
-                                            <i class="fa {{($wishlistStatus == 1?'fa-heart':'fa-heart-o')}} wishlist_icon_{{$product['id']}} web-text-primary"
-                                               aria-hidden="true"></i>
-                                            <span class="fs-14 text-muted align-bottom countWishlist-{{$product['id']}}">{{$countWishlist}}</span>
-                                            <div class="wishlist-tooltip" x-placement="top">
-                                                <div class="arrow"></div><div class="inner">
-                                                    <span class="add">{{translate('added_to_wishlist')}}</span>
-                                                    <span class="remove">{{translate('removed_from_wishlist')}}</span>
-                                                </div>
-                                            </div>
+                                        <button type="button" data-product-id="{{ $product['id'] }}" class="rounded-full border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 shadow transition hover:border-blue-500 hover:text-blue-600 product-action-add-wishlist">
+                                            <i class="fa {{($wishlistStatus == 1?'fa-heart':'fa-heart-o')}} wishlist_icon_{{$product['id']}} text-base" aria-hidden="true"></i>
+                                            <span class="ml-2 text-slate-500 countWishlist-{{$product['id']}}">{{$countWishlist}}</span>
                                         </button>
                                         @if(($product->added_by == 'seller' && ($sellerTemporaryClose || (isset($product->seller->shop) && $product->seller->shop->vacation_status && $currentDate >= $sellerVacationStartDate && $currentDate <= $sellerVacationEndDate))) ||
                                          ($product->added_by == 'admin' && ($inHouseTemporaryClose || ($inHouseVacationStatus && $currentDate >= $inHouseVacationStartDate && $currentDate <= $inHouseVacationEndDate))))
-                                            <div class="alert alert-danger" role="alert">
+                                            <div class="w-full rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
                                                 {{translate('this_shop_is_temporary_closed_or_on_vacation._You_cannot_add_product_to_cart_from_this_shop_for_now')}}
                                             </div>
                                         @endif
@@ -863,44 +839,37 @@
             </div>
         </div>
 
-        <div class="bottom-sticky bg-white d-sm-none">
-            <div class="d-flex flex-column gap-1 py-2">
-                <div class="d-flex justify-content-center align-items-center fs-13">
-                    <div class="product-description-label text-dark font-bold"><strong
-                            class="text-capitalize">{{translate('total_price')}}</strong> :
+        <div class="bottom-sticky fixed inset-x-0 bottom-0 z-50 block bg-white shadow-lg md:hidden">
+            <div class="flex flex-col gap-2 px-4 py-3">
+                <div class="flex flex-col items-center gap-1 text-sm text-slate-600">
+                    <div class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">{{ translate('total_price') }}</div>
+                    <div class="text-lg font-bold text-slate-900" id="chosen_price_mobile"></div>
+                    <div class="text-xs text-slate-400">
+                        ({{ translate('tax') }}: <span id="set-tax-amount-mobile"></span>)
                     </div>
-                    &nbsp; <strong id="chosen_price_mobile" class="text-base"></strong>
-                    <small class="ml-2  font-regular">
-                        (<small>{{translate('tax')}} : </small>
-                        <small id="set-tax-amount-mobile"></small>)
-                    </small>
                 </div>
-                <div class="d-flex gap-3 justify-content-center">
+                <div class="flex flex-wrap justify-center gap-3">
                     @if(($product->added_by == 'seller' && ($sellerTemporaryClose || (isset($product->seller->shop) && $product->seller->shop->vacation_status && $currentDate >= $sellerVacationStartDate && $currentDate <= $sellerVacationEndDate))) ||
                         ($product->added_by == 'admin' && ($inHouseTemporaryClose || ($inHouseVacationStatus && $currentDate >= $inHouseVacationStartDate && $currentDate <= $inHouseVacationEndDate))))
-                        <button
-                            class="btn btn-secondary btn-sm btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}}"
-                            type="button" disabled>
-                            {{translate('buy_now')}}
+                        <button class="rounded-full border border-slate-300 px-5 py-2 text-xs font-semibold text-slate-500" type="button" disabled>
+                            {{ translate('buy_now') }}
                         </button>
-                        <button
-                            class="btn btn--primary btn-sm string-limit btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}}"
-                            type="button" disabled>
-                            {{translate('add_to_cart')}}
+                        <button class="rounded-full border border-slate-300 px-5 py-2 text-xs font-semibold text-slate-500" type="button" disabled>
+                            {{ translate('add_to_cart') }}
                         </button>
                     @else
                         <button
-                            class="btn btn-secondary btn-sm btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}} action-buy-now-this-product"
+                            class="rounded-full border border-slate-300 px-5 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-500 hover:text-blue-600 action-buy-now-this-product"
                             type="button"
                             data-auth-status="{{($guestCheckout == 1 || Auth::guard('customer')->check() ? 'true':'false')}}"
                             data-route="{{ route('shop-cart') }}"
                         >
-                            <span class="string-limit">{{translate('buy_now')}}</span>
+                            {{ translate('buy_now') }}
                         </button>
                         <button
-                            class="btn btn--primary btn-sm string-limit btn-gap-{{Session::get('direction') === "rtl" ? 'left' : 'right'}} action-add-to-cart-form"
+                            class="rounded-full bg-blue-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 action-add-to-cart-form"
                             type="button">
-                            <span class="string-limit">{{translate('add_to_cart')}}</span>
+                            {{ translate('add_to_cart') }}
                         </button>
                     @endif
                 </div>

@@ -22,7 +22,29 @@
     <div class="__inline-61">
         @php($decimalPointSettings = !empty(getWebConfig(name: 'decimal_point_settings')) ? getWebConfig(name: 'decimal_point_settings') : 0)
 
-        @include('web-views.partials._home-top-slider',['main_banner'=>$main_banner])
+        <div class="bg-gradient-to-b from-slate-100/80 via-white to-white pb-12">
+            <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 md:px-6">
+                <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p class="text-xs uppercase tracking-[0.4em] text-slate-400">
+                            {{ translate('welcome_to') }}
+                        </p>
+                        <h1 class="text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
+                            {{ $web_config['name']->value }}
+                        </h1>
+                        <p class="mt-1 text-sm text-slate-500">
+                            {{ translate('shop_the_latest_designs_and_trending_items') }}
+                        </p>
+                    </div>
+                    <div class="text-sm font-medium text-slate-500 md:text-base">
+                        {{ translate('new_arrivals_added_every_week') }}
+                    </div>
+                </div>
+                <div class="rounded-[32px] border border-slate-200 bg-white px-4 py-6 shadow-[0_35px_120px_rgba(15,23,42,0.08)]">
+                    @include('web-views.partials._home-top-slider',['main_banner'=>$main_banner])
+                </div>
+            </div>
+        </div>
 
         @if ($flashDeal['flashDeal'] && $flashDeal['flashDealProducts'] && count($flashDeal['flashDealProducts']) > 0)
             @include('web-views.partials._flash-deal', ['decimal_point_settings'=>$decimalPointSettings])
@@ -223,4 +245,3 @@
     <script src="{{theme_asset(path: 'public/assets/front-end/js/owl.carousel.min.js')}}"></script>
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/home.js') }}"></script>
 @endpush
-

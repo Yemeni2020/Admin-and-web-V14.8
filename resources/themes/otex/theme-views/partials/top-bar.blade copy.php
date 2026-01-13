@@ -12,7 +12,7 @@
         <div class="flex items-center gap-4">
             <div class="relative text-slate-800 dark:text-white">
                 <button type="button" id="currencyToggle" class="flex items-center gap-2 rounded px-3 py-1 border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/70 text-xs font-semibold shadow-sm hover:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400">
-                    <img src="{{ asset('img/Saudi_Riyal_Symbol-2_2.svg') }}" alt="Saudi Riyal" class="h-4 w-auto currency-icon">
+                    <img src="{{ theme_asset(path: 'public/assets/img/Saudi_Riyal_Symbol-2_2.svg') }}" alt="Saudi Riyal" class="h-4 w-auto currency-icon">
                     <span class="currency-label">Saudi Riyal</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 12 15 18 9"></polyline>
@@ -20,7 +20,7 @@
                 </button>
                 <div id="currencyMenu" class="absolute right-0 mt-1 w-44 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 text-xs rounded shadow-lg border border-slate-200 dark:border-slate-700 hidden z-[70]">
                     <button type="button" class="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-currency="SAR">
-                        <img src="{{ asset('img/Saudi_Riyal_Symbol-2_2.svg') }}" alt="Saudi Riyal" class="h-4 w-auto">
+                        <img src="{{ theme_asset(path: 'public/assets/img/Saudi_Riyal_Symbol-2_2.svg') }}" alt="Saudi Riyal" class="h-4 w-auto">
                         <span>SAR - Saudi Riyal</span>
                     </button>
                     <button type="button" class="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" data-currency="USD">
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currency === 'SAR') {
                 if (icon) {
                     icon.classList.remove('hidden');
-                    icon.setAttribute('src', "{{ asset('img/Saudi_Riyal_Symbol-2_2.svg') }}");
+                    icon.setAttribute('src', "{{ theme_asset(path: 'public/assets/img/Saudi_Riyal_Symbol-2_2.svg') }}");
                     icon.setAttribute('alt', 'Saudi Riyal');
                 }
                 if (label) label.textContent = 'Saudi Riyal';

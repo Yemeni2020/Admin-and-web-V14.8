@@ -124,7 +124,10 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 
     Route::controller(PageController::class)->group(function () {
         Route::get(Pages::ABOUT_US[URI], 'getAboutUsView')->name('about-us');
+        Route::get('about', 'getAboutUsView')->name('about');
         Route::get(Pages::CONTACTS[URI], 'getContactView')->name('contacts');
+        Route::get('contact', 'getContactView')->name('contact');
+        Route::get('products-page', 'getProductsPage')->name('products-page');
         Route::get(Pages::HELP_TOPIC[URI], 'getHelpTopicView')->name('helpTopic');
         Route::get(Pages::REFUND_POLICY[URI], 'getRefundPolicyView')->name('refund-policy');
         Route::get(Pages::RETURN_POLICY[URI], 'getReturnPolicyView')->name('return-policy');

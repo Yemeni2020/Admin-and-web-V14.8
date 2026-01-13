@@ -35,37 +35,31 @@
         : collect();
 @endphp
 
-<div id="siteTopbar" class="topbar bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white/90">
-    <div class="container mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-2 text-xs max-w-7xl">
-        <div class="flex items-center gap-3">
-            <div class="topbar-text dropdown d-md-none ms-auto">
-                <a class="topbar-link direction-ltr inline-flex items-center gap-2 text-white/90 hover:text-white"
-                   href="tel: {{$web_config['phone']->value}}">
-                    <i class="fa fa-phone"></i> {{$web_config['phone']->value}}
-                </a>
-            </div>
-            <div class="d-none d-md-block mr-2 text-nowrap">
-                <a class="topbar-link d-none d-md-inline-block direction-ltr inline-flex items-center gap-2 text-white/90 hover:text-white"
-                   href="tel:{{$web_config['phone']->value}}">
-                    <i class="fa fa-phone"></i> {{$web_config['phone']->value}}
-                </a>
-            </div>
+<div id="siteTopbar" class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white/90">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 text-xs">
+        <div class="flex items-center gap-3 text-white/90">
+            <a class="flex items-center gap-2 transition hover:text-white" href="tel: {{ $web_config['phone']->value }}">
+                <i class="fa fa-phone"></i>
+                <span class="hidden sm:inline">{{ $web_config['phone']->value }}</span>
+            </a>
+            <span class="hidden lg:inline-flex rounded-full border border-white/20 px-2 py-0.5 text-[10px] uppercase tracking-[0.4em]">
+                {{ translate('hotline') }}
+            </span>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 text-xs">
             @php
                 $currency_model = getWebConfig(name: 'currency_model');
             @endphp
             @if($currency_model=='multi_currency')
-                <div class="topbar-text dropdown disable-autohide mr-4 relative">
-                    <a class="topbar-link dropdown-toggle inline-flex items-center gap-2 text-white/90 hover:text-white"
-                       href="#" data-toggle="dropdown">
-                        <span>{{session('currency_code')}} {{session('currency_symbol')}}</span>
-                    </a>
-                    <ul class="text-align-direction dropdown-menu dropdown-menu-{{Session::get('direction') === "rtl" ? 'right' : 'left'}} min-width-160px rounded-xl border border-slate-200 bg-white text-slate-700 shadow-lg">
+                <div class="relative">
+                    <button class="flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 transition hover:border-white/40" type="button" id="currencyToggle" data-dropdown-trigger="currency">
+                        {{ session('currency_code') }} {{ session('currency_symbol') }}
+                        <span class="text-[10px]">▾</span>
+                    </button>
+                    <ul class="absolute right-0 z-10 mt-2 hidden w-40 rounded-2xl border border-slate-200 bg-white text-xs text-slate-700 shadow-lg" data-dropdown="currency">
                         @foreach (\App\Models\Currency::where('status', 1)->get() as $key => $currency)
-                            <li class="dropdown-item cursor-pointer get-currency-change-function"
-                                data-code="{{$currency['code']}}">
+                            <li class="cursor-pointer px-3 py-2 transition hover:bg-slate-100 get-currency-change-function" data-code="{{ $currency['code'] }}">
                                 {{ $currency->name }}
                             </li>
                         @endforeach
@@ -73,29 +67,22 @@
                 </div>
             @endif
 
-            <div class="topbar-text dropdown disable-autohide __language-bar text-capitalize relative">
-                <a class="topbar-link dropdown-toggle inline-flex items-center gap-2 text-white/90 hover:text-white"
-                   href="#" data-toggle="dropdown">
+            <div class="relative">
+                <button class="flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 transition hover:border-white/40" type="button" id="languageToggle" data-dropdown-trigger="language">
                     @foreach(json_decode($language['value'],true) as $data)
                         @if($data['code'] == getDefaultLanguage())
-                            <img class="mr-2" width="20"
-                                 src="{{theme_asset(path: 'public/assets/front-end/img/flags/'.$data['code'].'.png')}}"
-                                 alt="{{$data['name']}}">
-                            {{$data['name']}}
+                            <img src="{{ theme_asset(path: 'public/assets/front-end/img/flags/'.$data['code'].'.png') }}" alt="{{ $data['name'] }}" class="h-4 w-4 rounded-sm">
+                            {{ $data['name'] }}
                         @endif
                     @endforeach
-                </a>
-                <ul class="text-align-direction dropdown-menu dropdown-menu-{{Session::get('direction') === "rtl" ? 'right' : 'left'}} rounded-xl border border-slate-200 bg-white text-slate-700 shadow-lg">
+                    <span class="text-[10px]">▾</span>
+                </button>
+                <ul class="absolute right-0 z-10 mt-2 hidden w-40 rounded-2xl border border-slate-200 bg-white text-xs text-slate-700 shadow-lg" data-dropdown="language">
                     @foreach(json_decode($language['value'],true) as $key =>$data)
                         @if($data['status']==1)
-                            <li class="change-language" data-action="{{route('change-language')}}" data-language-code="{{$data['code']}}">
-                                <a class="dropdown-item pb-1" href="javascript:">
-                                    <img class="mr-2"
-                                         width="20"
-                                         src="{{theme_asset(path: 'public/assets/front-end/img/flags/'.$data['code'].'.png')}}"
-                                         alt="{{$data['name']}}"/>
-                                    <span class="text-capitalize">{{$data['name']}}</span>
-                                </a>
+                            <li class="flex items-center gap-2 px-3 py-2 transition hover:bg-slate-100 change-language" data-action="{{ route('change-language') }}" data-language-code="{{ $data['code'] }}">
+                                <img src="{{ theme_asset(path: 'public/assets/front-end/img/flags/'.$data['code'].'.png') }}" alt="{{ $data['name'] }}" class="h-4 w-4 rounded-sm">
+                                <span class="text-capitalize">{{ $data['name'] }}</span>
                             </li>
                         @endif
                     @endforeach
@@ -105,9 +92,9 @@
     </div>
 </div>
 
-<header id="siteHeader" class="modern-site-header">
-    <div class="container mx-auto px-4 py-4 max-w-7xl">
-        <div class="modern-header-container">
+<header id="siteHeader" class="modern-site-header bg-white border-b border-slate-100">
+    <div class="container mx-auto flex flex-wrap items-center justify-between px-4 py-4 max-w-7xl">
+        <div class="modern-header-container flex flex-1 flex-wrap items-center gap-4">
             <button id="mobileMenuButton" class="modern-icon-btn d-lg-none" aria-label="Toggle navigation">
                 <svg id="mobileMenuIconOpen" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -131,7 +118,7 @@
                      alt="{{$web_config['name']->value}}" class="logo-text d-none d-md-block">
             </a>
 
-            <nav class="modern-nav d-none d-lg-flex">
+            <nav class="modern-nav d-none d-lg-flex lg:items-center lg:gap-6">
                 @php $homeActive = $isActive(['home', '/']); @endphp
                 <a href="{{ route('home') }}" class="{{ $linkClass($homeActive) }}">{{ translate('home') }}</a>
 
@@ -199,10 +186,10 @@
                 @endif
             </nav>
 
-            <div class="modern-search d-none d-md-flex">
+            <div class="modern-search d-none d-md-flex md:flex-1">
                 <form action="{{route('products')}}" type="submit" class="search_form w-100">
-                    <div class="modern-search-field">
-                        <input class="form-control modern-search-input search-bar-input" type="search"
+                    <div class="modern-search-field flex w-full items-center rounded-full border border-slate-200 bg-white px-3 py-1">
+                        <input class="form-control modern-search-input search-bar-input flex-1 border-0 bg-transparent text-sm focus:ring-0" type="search"
                                autocomplete="off" data-given-value=""
                                placeholder="{{ translate('search_for_items') }}..."
                                name="name" value="{{ request('name') }}">
@@ -220,17 +207,17 @@
                 </form>
             </div>
 
-            <div class="modern-actions">
+            <div class="modern-actions flex items-center gap-3">
                 <button id="mobileSearchButton" aria-label="Search" class="modern-icon-btn d-md-none">
                     <i class="czi-search"></i>
                 </button>
 
-                <a href="{{ route('wishlists') }}" class="modern-icon-btn modern-icon-badge">
+                <a href="{{ route('wishlists') }}" class="modern-icon-btn modern-icon-badge rounded-full border border-slate-200 p-2 text-slate-600 transition hover:border-blue-500 hover:text-blue-600">
                     <i class="czi-heart"></i>
                     <span class="modern-badge">{{ session()->has('wish_list') ? count(session('wish_list')) : 0 }}</span>
                 </a>
 
-                <a href="{{ route('shop-cart') }}" class="modern-icon-btn modern-icon-badge">
+                <a href="{{ route('shop-cart') }}" class="modern-icon-btn modern-icon-badge inline-flex items-center gap-1 rounded-full bg-blue-600 px-4 py-2 text-white shadow-sm transition hover:bg-blue-700">
                     <i class="czi-cart"></i>
                     <span class="modern-badge">{{ $cartCount }}</span>
                 </a>
@@ -434,5 +421,31 @@
                 parent.classList.toggle('is-open');
             });
         });
+
+        const customDropdownTriggers = document.querySelectorAll('[data-dropdown-trigger]');
+        const closeCustomDropdowns = () => {
+            document.querySelectorAll('[data-dropdown]').forEach((dropdown) => dropdown.classList.add('hidden'));
+        };
+
+        customDropdownTriggers.forEach((trigger) => {
+            trigger.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const target = trigger.getAttribute('data-dropdown-trigger');
+                const menu = document.querySelector(`[data-dropdown="${target}"]`);
+                if (!menu) return;
+                const open = !menu.classList.contains('hidden');
+                closeCustomDropdowns();
+                if (!open) {
+                    menu.classList.remove('hidden');
+                }
+            });
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('[data-dropdown-trigger]') && !event.target.closest('[data-dropdown]')) {
+                closeCustomDropdowns();
+            }
+        });
     </script>
 @endpush
+

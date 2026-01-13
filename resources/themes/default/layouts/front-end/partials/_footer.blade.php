@@ -1,56 +1,59 @@
 <div class="__inline-9 rtl bg-slate-50 text-slate-700">
-    <div class="text-center pb-8 pt-6 bg-gradient-to-b from-white to-slate-50">
+    <div class="text-center py-10 bg-[radial-gradient(ellipse_at_top,#ffffff_0%,#f8fafc_60%,#eef2ff_100%)]">
         <div class="max-w-860px mx-auto footer-slider-container max-w-5xl">
-            <div class="container mx-auto px-4">
+            <div class="container mx-auto px-4 ">
                 <div class="footer-slider owl-theme owl-carousel">
-                    <div class="footer-slide-item">
-                        <div>
-                            <a class=" flex flex-col items-center gap-2 rounded-2xl bg-white px-4 py-5 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-md"
+                    <div class="footer-slide-item h-full">
+                        <div class="h-full">
+                            <a class="group flex h-full w-full min-h-[210px] flex-col items-center justify-between gap-3 rounded-3xl bg-white/90 px-5 py-6 shadow-[0_12px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-slate-200/80 transition hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-18px_rgba(37,99,235,0.35)]"
                                href="{{route('about-us')}}">
-                                <div class="text-center text-primary">
-                                    <img class="object-contain svg" width="36" height="36" src="{{theme_asset(path: "public/assets/front-end/img/icons/about-us.svg")}}"
+                                <div class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-blue-50 via-white to-slate-100 text-primary ring-1 ring-slate-200/80 group-hover:ring-blue-200">
+                                    <img class="object-contain svg" width="28" height="28" src="{{theme_asset(path: "public/assets/front-end/img/icons/about-us.svg")}}"
                                         alt="">
                                 </div>
                                 <div class="text-center">
-                                    <p class="m-0 mt-2">
+                                    <p class="m-0 text-sm font-semibold text-slate-800">
                                         {{ translate('about_us')}}
                                     </p>
-                                    <small class="d-none d-sm-block">{{translate('Know_about_our_company_more.')}}</small>
+                                    <small class="d-none d-sm-block text-xs text-slate-500">{{translate('Know_about_our_company_more.')}}</small>
                                 </div>
+                                <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-500/70">Explore</span>
                             </a>
                         </div>
                     </div>
-                    <div class="footer-slide-item">
-                        <div>
-                            <a class=" flex flex-col items-center gap-2 rounded-2xl bg-white px-4 py-5 shadow-sm  transition hover:-translate-y-1 hover:shadow-md"
+                    <div class="footer-slide-item h-full">
+                        <div class="h-full">
+                            <a class="group flex h-full w-full min-h-[210px] flex-col items-center justify-between gap-3 rounded-3xl bg-white/90 px-5 py-6 shadow-[0_12px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-slate-200/80 transition hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-18px_rgba(37,99,235,0.35)]"
                                href="{{route('contacts')}}">
-                                <div class="text-center text-primary">
-                                    <img class="object-contain svg" width="36" height="36" src="{{ theme_asset(path: "public/assets/front-end/img/icons/contact-us.svg") }}"
+                                <div class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-slate-100 text-primary ring-1 ring-slate-200/80 group-hover:ring-emerald-200">
+                                    <img class="object-contain svg" width="28" height="28" src="{{ theme_asset(path: "public/assets/front-end/img/icons/contact-us.svg") }}"
                                         alt="">
                                 </div>
                                 <div class="text-center">
-                                    <p class="m-0 mt-2">
+                                    <p class="m-0 text-sm font-semibold text-slate-800">
                                         {{ translate('contact_Us')}}
                                     </p>
-                                    <small class="d-none d-sm-block">{{translate('We_are_Here_to_Help')}}</small>
+                                    <small class="d-none d-sm-block text-xs text-slate-500">{{translate('We_are_Here_to_Help')}}</small>
                                 </div>
+                                <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-500/70">Support</span>
                             </a>
                         </div>
                     </div>
-                    <div class="footer-slide-item">
-                        <div>
-                            <a class=" flex flex-col items-center gap-3 rounded-2xl bg-white px-4 py-5 shadow-sm  transition hover:-translate-y-1 hover:shadow-md"
+                    <div class="footer-slide-item h-full">
+                        <div class="h-full">
+                            <a class="group flex h-full w-full min-h-[210px] flex-col items-center justify-between gap-3 rounded-3xl bg-white/90 px-5 py-6 shadow-[0_12px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-slate-200/80 transition hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-18px_rgba(37,99,235,0.35)]"
                                href="{{route('helpTopic')}}">
-                                <div class="text-center text-primary">
-                                    <img class="object-contain svg" width="36" height="36" src="{{theme_asset(path: "public/assets/front-end/img/icons/faq-icon.svg")}}"
+                                <div class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-amber-50 via-white to-slate-100 text-primary ring-1 ring-slate-200/80 group-hover:ring-amber-200">
+                                    <img class="object-contain svg" width="28" height="28" src="{{theme_asset(path: "public/assets/front-end/img/icons/faq-icon.svg")}}"
                                         alt="">
                                 </div>
                                 <div class="text-center">
-                                    <p class="m-0 mt-2">
+                                    <p class="m-0 text-sm font-semibold text-slate-800">
                                         {{ translate('FAQ')}}
                                     </p>
-                                    <small class="d-none d-sm-block">{{translate('Get_all_Answers')}}</small>
+                                    <small class="d-none d-sm-block text-xs text-slate-500">{{translate('Get_all_Answers')}}</small>
                                 </div>
+                                <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-500/70">Help Desk</span>
                             </a>
                         </div>
                     </div>

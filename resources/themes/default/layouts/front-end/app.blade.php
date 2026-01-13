@@ -15,6 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css">
     <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/vendor/simplebar/dist/simplebar.min.css') }}">
     <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/vendor/tiny-slider/dist/tiny-slider.css') }}">
     <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/vendor/drift-zoom/dist/drift-basic.min.css') }}">
@@ -129,8 +130,8 @@
 
 <span id="authentication-status" data-auth="{{ auth('customer')->check() ? 'true' : 'false' }}"></span>
 
-<div class="row">
-    <div class="col-12 loading-parent">
+<div class="relative">
+    <div class="loading-parent">
         <div id="pageLoader"
             class="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center place-items-center bg-[#f5f9ff]">
             <div class="flex flex-col items-center gap-6">
@@ -217,7 +218,7 @@
     $bottomCartCount = $bottomCart ? $bottomCart->count() : 0;
     $bottomWishlistCount = session()->has('wish_list') ? count(session('wish_list')) : 0;
 @endphp
-<nav class="modern-bottom-nav d-lg-none" aria-label="Mobile navigation">
+<nav class="modern-bottom-nav lg:hidden md:hidden" aria-label="Mobile navigation">
     <a href="{{ route('home') }}" class="modern-bottom-link {{ request()->routeIs('home') ? 'is-active' : '' }}">
         <i class="czi-home"></i>
         <span>{{ translate('home') }}</span>
@@ -342,17 +343,17 @@
     @php
         $cookie = $web_config['cookie_setting'] ? json_decode($web_config['cookie_setting']['value'], true) : null;
     @endphp
-    let cookie_content = `
+        let cookie_content = `
         <div class="cookie-section">
-            <div class="container">
-                <div class="d-flex flex-wrap align-items-center justify-content-between column-gap-4 row-gap-3">
-                    <div class="text-wrapper">
-                        <h5 class="title">{{ translate("Your_Privacy_Matter")}}</h5>
+            <div class="mx-auto w-full max-w-6xl px-4">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="text-wrapper text-slate-50">
+                        <h5 class="title font-semibold text-lg">{{ translate("Your_Privacy_Matter")}}</h5>
                         <div>{{ $cookie ? $cookie['cookie_text'] : '' }}</div>
                     </div>
-                    <div class="btn-wrapper">
-                        <button class="btn bg-dark text-white cursor-pointer" id="cookie-reject">{{ translate("no_thanks")}}</button>
-                        <button class="btn btn-success cookie-accept" id="cookie-accept">{{ translate('i_Accept')}}</button>
+                    <div class="btn-wrapper flex flex-wrap gap-3">
+                        <button class="rounded-full bg-slate-900 px-4 py-2 text-white" id="cookie-reject">{{ translate("no_thanks")}}</button>
+                        <button class="rounded-full bg-emerald-600 px-4 py-2 text-white cookie-accept" id="cookie-accept">{{ translate('i_Accept')}}</button>
                     </div>
                 </div>
             </div>
@@ -396,7 +397,7 @@
         const hideLoader = () => {
             const loader = document.getElementById('pageLoader') || document.getElementById('loading');
             if (!loader) return;
-            loader.classList.add('d--none');
+            loader.classList.add('hidden');
         };
         window.addEventListener('load', hideLoader, { once: true });
         document.addEventListener('DOMContentLoaded', () => {
